@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, HelpCircle, PlayCircle, Radar, ShieldAlert } from "lucide-react";
+import { AlertTriangle, CheckCircle2, HelpCircle, ImageUp, PlayCircle, Radar, ShieldAlert } from "lucide-react";
 import { api } from "../services/api";
 import { Card, PageHeader, Spinner } from "../components/ui";
 
@@ -107,6 +107,25 @@ export default function ScamTrail() {
   const [timeline, setTimeline] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [ocr, setOcr] = useState("");
+
+  async function onImage(e) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/") || file.size > 8 * 1024 * 1024) { setError("Please choose an image under 8 MB."); return; }
+    setError(""); setOcr("Reading text from the screenshot (English + Hindi)…");
+    try {
+      const { createWorker } = await import("tesseract.js"); // lazy: only loaded when used
+      const worker = await createWorker(["eng", "hin"]);
+      const { data } = await worker.recognize(file);
+      await worker.terminate();
+      const t = (data.text || "").replace(/\n{3,}/g, "\n\n").trim();
+      if (!t) { setOcr(""); setError("No readable text found in the image."); return; }
+      setText(t); setType("chat"); setResult(null); setTimeline([]); setBaseline(null);
+      setOcr("Text extracted. Check it, add [Recruiter]: / [Candidate]: labels if helpful, then analyse.");
+    } catch { setOcr(""); setError("Could not read the image. Paste the text instead."); }
+  }
   const lines = useMemo(() => text.split("\n").filter((l) => l.trim()), [text]);
 
   useEffect(() => { api.scamtrailStatus().then(setStatus).catch(() => setStatus({ available: false })); }, []);
@@ -166,11 +185,17 @@ export default function ScamTrail() {
         <textarea id="st-text" className="input min-h-[160px] w-full font-mono text-sm" value={text} onChange={(e) => setText(e.target.value)} />
         <div className="mt-3 flex flex-wrap gap-2">
           <button className="btn-primary" disabled={busy || text.trim().length < 10} onClick={analyse}>{busy ? <Spinner /> : <ShieldAlert className="h-4 w-4" />} Analyse</button>
+          <label className="btn-ghost cursor-pointer">
+            <ImageUp className="h-4 w-4" /> Screenshot
+            <input type="file" accept="image/*" className="sr-only" onChange={onImage} aria-label="Upload a screenshot to extract text" />
+          </label>
           {type === "chat" && lines.length > 1 && (
             <button className="btn-ghost" disabled={busy} onClick={replay}><PlayCircle className="h-4 w-4" /> Replay message by message</button>
           )}
         </div>
+        {ocr && <p className="mt-3 text-sm text-slate-600 dark:text-slate-300" aria-live="polite">{ocr}</p>}
         {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
+        <p className="mt-3 text-xs text-slate-500">Runs on our own model on this server. Text is not sent to third-party AI services; stored history is redacted.</p>
       </Card>
 
       {timeline.length > 0 && (
@@ -216,6 +241,11 @@ export default function ScamTrail() {
               {result.evidence_dropped_ungrounded > 0 && <p className="mt-1 text-xs text-slate-500">{result.evidence_dropped_ungrounded} model claim(s) hidden because the quote was not found in your text.</p>}
             </div>
             <p className="text-sm">{result.explanation}</p>
+            <dl className="grid gap-2 rounded border p-3 text-xs dark:border-slate-700 sm:grid-cols-3">
+              <div><dt className="font-semibold text-red-700 dark:text-red-300">Verified in your text</dt><dd>Highlighted quotes; each one is checked to appear word-for-word.</dd></div>
+              <div><dt className="font-semibold text-violet-700 dark:text-violet-300">Model judgement</dt><dd>Verdict, stage, risk and explanation: an estimate, not proof.</dd></div>
+              <div><dt className="font-semibold text-slate-700 dark:text-slate-300">Not verified</dt><dd>Company names, emails and domains are not checked against registries. Verify them yourself.</dd></div>
+            </dl>
             <p className="rounded bg-emerald-50 p-3 text-sm dark:bg-emerald-950/40"><strong>Safe next step:</strong> {result.next_safe_action}</p>
             {result.rule_floor?.applied && <p className="text-xs text-amber-700">Safety rule raised this to “Suspicious”: {result.rule_floor.rules.map((r) => r.name).join(", ")}.</p>}
           </Card>
