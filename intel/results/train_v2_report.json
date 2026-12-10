@@ -1,0 +1,75 @@
+{
+ "missing_inputs": [],
+ "qc": {
+  "kept": 2000,
+  "dropped": {
+   "no_artifact_block": 57,
+   "held_out_family": 30,
+   "invalid_json": 35,
+   "near_dup_in_train": 139,
+   "schema:inconsistent:scam_without_family": 1,
+   "scam_without_grounded_tactic": 2,
+   "near_dup_of_eval": 9
+  },
+  "tactics_removed_ungrounded": 17,
+  "pii_repaired_rows": 138,
+  "verdicts": {
+   "likely_scam": 849,
+   "likely_legit": 948,
+   "suspicious": 164,
+   "insufficient_info": 39
+  },
+  "languages": {
+   "en": 1584,
+   "hi": 84,
+   "hinglish": 332
+  },
+  "artifact_types": {
+   "job_post": 1197,
+   "sms": 172,
+   "chat": 561,
+   "email": 58,
+   "offer_letter": 12
+  },
+  "families": {
+   "data_harvesting": 261,
+   "none": 1089,
+   "advance_fee": 439,
+   "brand_impersonation": 150,
+   "overseas_visa": 34,
+   "fake_internship_certificate": 27
+  }
+ },
+ "unique_rows": 2000,
+ "rows_with_oversampling": 2084,
+ "class_balance_unique": {
+  "scam_or_suspicious": 1013,
+  "legit_or_insufficient": 987
+ },
+ "languages_unique": {
+  "en": 1584,
+  "hi": 84,
+  "hinglish": 332
+ },
+ "languages_weighted": {
+  "en": 1584,
+  "hi": 168,
+  "hinglish": 332
+ },
+ "by_source": {
+  "_emscad_partial": 470,
+  "invent_s1_india_posts": 235,
+  "invent_s2_chats_by_stage": 292,
+  "invent_s3_hard_negatives": 159,
+  "invent_s4_ambiguous_short": 75,
+  "emscad_v2_adapted": 494,
+  "invent_s5_hinglish_only": 275
+ },
+ "artifacts": {
+  "job_post": 1197,
+  "sms": 172,
+  "chat": 561,
+  "email": 58,
+  "offer_letter": 12
+ }
+}

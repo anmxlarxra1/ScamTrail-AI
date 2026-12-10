@@ -13,3 +13,4 @@ timestamp_ist,operation,params,estimated_credits,actual_credits,balance_after,pu
 2026-12-10 18:32,upload,scamtrail-emscad-train-v2-521,0,0,,v2 real postings (free),
 2026-12-10 18:33,adapt RUN,bd65376b-9b44-456a-b660-5643b2a8b4b6 v2 adapt+localize_IN_hi_0.2,7,,,v2: 521 more real EMSCAD postings,
 2026-12-10 18:33,invent RUN,scamtrail-invent-s5_hinglish_only-v1 rows=300 id=98b4c1a5-b6f7-4aa3-b03d-359c43b53575,30,,1407.0,v2: Hinglish-only slice,
+2026-12-10 19:08,upload raw,scamtrail-train-v2.csv as scamtrail-train-v2,0,0,,final training set for AutoScientist,
