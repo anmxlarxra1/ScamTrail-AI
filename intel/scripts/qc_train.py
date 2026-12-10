@@ -68,8 +68,8 @@ def main() -> None:
     reasons, kept, stats = Counter(), [], Counter()
     for path in inputs:
         for i, r in enumerate(read_rows(path)):
-            prompt = pick(r, "prompt", "enhanced_prompt")
-            comp = pick(r, "completion", "enhanced_completion")
+            prompt = pick(r, "enhanced_prompt", "prompt")
+            comp = pick(r, "enhanced_completion", "completion")
             m = ART_RE.search(prompt)
             if not m:
                 reasons["no_artifact_block"] += 1; continue
@@ -77,8 +77,24 @@ def main() -> None:
             # input-level filters first (attribution of drops is then unambiguous)
             if TASK_RE.search(artifact):
                 reasons["held_out_family"] += 1; continue
-            if [x for x in PII_RE.findall(artifact) if not ALLOWED_EMAIL_HINT.search(x)]:
-                reasons["pii"] += 1; continue
+            hits_pii = [x for x in PII_RE.findall(artifact) if not ALLOWED_EMAIL_HINT.search(x)]
+            if hits_pii:
+                # Repair instead of drop: replace each real-looking value with a fictional one, identically in the
+                # artifact AND the completion (so evidence stays verbatim). Aadhaar/PAN/card-like values -> drop.
+                fixed = True
+                for x in set(hits_pii):
+                    if re.fullmatch(r"[6-9]\d{9}", x):
+                        rep = x[:2] + "XXXXXX" + x[-2:]
+                    elif "@" in x:
+                        local, dom = x.split("@", 1)
+                        rep = f"{local}@{dom.split('.')[0].lower()}-example.in"
+                    else:
+                        fixed = False
+                        break
+                    artifact, comp = artifact.replace(x, rep), comp.replace(x, rep)
+                if not fixed or [x for x in PII_RE.findall(artifact) if not ALLOWED_EMAIL_HINT.search(x)]:
+                    reasons["pii"] += 1; continue
+                stats["pii_repaired_rows"] += 1
             m_ = mh(artifact)
             hits = lsh.query(m_)
             if any(h.startswith("EVAL::") for h in hits):
@@ -105,7 +121,7 @@ def main() -> None:
                 obj["tactics"] = []  # legit rows carry no red flags
             if obj["scam_family"] in HELD_OUT_FAMILIES:
                 reasons["held_out_family"] += 1; continue
-            rid = r.get("id") or f"{path.stem}-{i}"
+            rid = f"{r.get('id') or path.stem}-{i}"
             lsh.insert(f"TRAIN::{rid}", m_)
             kept.append({"id": rid, "source": path.stem, "prompt": user_message(atype, artifact),
                          "completion": json.dumps(obj, ensure_ascii=False), "verdict": obj["verdict"],
