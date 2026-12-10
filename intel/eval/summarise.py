@@ -86,7 +86,7 @@ def main() -> None:
         md.extend([f"## {title}", "", "| Set | Sys | n | P | R | F1 [95% CI] | FPR | JSON ok | Grounded | Stage acc |",
                    "|---|---|---|---|---|---|---|---|---|---|"])
         for k in keys:
-            for s, res in out.items():
+            for s, res in ((k, v) for k, v in out.items() if k in ("A", "B", "C")):
                 m = res.get(k)
                 if m:
                     md.append(f"| {SETS[k]} | {s} | {m['n']} | {m['precision']:.2f} | {m['recall']:.2f} | {m['f1']:.2f} {m['f1_ci95']} | "
@@ -96,12 +96,12 @@ def main() -> None:
     table([k for k in SETS if k not in REAL], "Synthetic / external test sets (not real-world evidence)")
     md.extend(["## Early warning (scam chats: flagged on the messages BEFORE the money/ID request)", "",
                "| Sys | chats | warned before payment | rate | mean lead (messages) | legit-prefix FPR |", "|---|---|---|---|---|---|"])
-    for s, res in out.items():
+    for s, res in ((k, v) for k, v in out.items() if k in ("A", "B", "C")):
         e, f = res["early_warning"], res["prefix_fpr_legit"]
         if e.get("n"):
             md.append(f"| {s} | {e['n']} | {e['warned_before_payment']} | {e['rate']:.2f} | {e['mean_lead_messages']} | {f.get('rate')} |")
     md.extend(["", "## By language (authored sets T2+T3+T5)", "", "| Sys | lang | n | R | F1 | FPR |", "|---|---|---|---|---|---|"])
-    for s, res in out.items():
+    for s, res in ((k, v) for k, v in out.items() if k in ("A", "B", "C")):
         for lang, m in res["by_language"].items():
             md.append(f"| {s} | {lang} | {m['n']} | {m['recall']:.2f} | {m['f1']:.2f} | {m['fpr']:.2f} |")
     (INTEL / "results/RESULTS.md").write_text("\n".join(md) + "\n")
