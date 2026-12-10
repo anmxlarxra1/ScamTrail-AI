@@ -3,6 +3,7 @@ import Layout from "./components/Layout";
 import Landing from "./pages/Landing";
 import Dashboard from "./pages/Dashboard";
 import Analyzer from "./pages/Analyzer";
+import ScamTrail from "./pages/ScamTrail";
 import Results from "./pages/Results";
 import HistoryPage from "./pages/History";
 import Analytics from "./pages/Analytics";
@@ -17,6 +18,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/analyze" element={<Analyzer />} />
+        <Route path="/scamtrail" element={<ScamTrail />} />
         <Route path="/results/:id" element={<Results />} />
         <Route path="/history" element={<HistoryPage />} />
         <Route path="/analytics" element={<Analytics />} />

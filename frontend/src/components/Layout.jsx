@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import {
+import { Radar,
   BarChart3, Bot, History, Info, LayoutDashboard, Menu, Moon, ScanSearch, Sun, X, ShieldAlert,
 } from "lucide-react";
 import { Logo } from "./ui";
@@ -9,6 +9,7 @@ import { api } from "../services/api";
 
 const NAV = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/scamtrail", label: "ScamTrail (AI model)", icon: Radar },
   { to: "/analyze", label: "Job Analyzer", icon: ScanSearch },
   { to: "/history", label: "History", icon: History },
   { to: "/analytics", label: "Analytics", icon: BarChart3 },

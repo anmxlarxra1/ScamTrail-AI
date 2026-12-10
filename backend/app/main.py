@@ -13,7 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import routes_analysis, routes_history, routes_misc
+from app.api import routes_analysis, routes_history, routes_misc, routes_scamtrail
 from app.core.config import get_settings
 from app.core.logging_config import setup_logging
 from app.database.database import init_db
@@ -84,6 +84,7 @@ async def unhandled_handler(_: Request, exc: Exception):
 app.include_router(routes_analysis.router)
 app.include_router(routes_history.router)
 app.include_router(routes_misc.router)
+app.include_router(routes_scamtrail.router)
 
 
 @app.get("/", include_in_schema=False)

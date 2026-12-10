@@ -69,6 +69,8 @@ export const api = {
   demoLoad: () => request("/api/demo/load", { method: "POST" }),
   assistantStatus: (o) => request("/api/assistant/status", o),
   chat: (message, history) => request("/api/assistant/chat", { method: "POST", body: { message, history } }),
+  scamtrailStatus: (o) => request("/api/scamtrail/status", o),
+  scamtrail: (payload) => request("/api/scamtrail/analyze", { method: "POST", body: payload }),
   csvUrl: (params) => `${API_URL}/api/history/export/csv${qs(params)}`,
   pdfUrl: (id) => `${API_URL}/api/history/${id}/pdf`,
 };

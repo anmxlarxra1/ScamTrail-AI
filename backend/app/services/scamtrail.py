@@ -1,0 +1,123 @@
+"""ScamTrail: analysis by OUR Adaption-trained model (served locally by mlx_lm.server, OpenAI-compatible).
+
+Flow: user text -> model (same prompt as training) -> JSON parse (+1 retry) -> schema check ->
+drop any evidence not found verbatim in the input -> safety floor from the existing rule engine ->
+deterministic next-step guidance per stage. Nothing leaves the machine.
+"""
+from __future__ import annotations
+
+import logging
+import os
+import time
+
+import httpx
+
+from app.services.analyzer import get_engine
+from app.services.rules_engine import PostingInput
+from app.services.scamtrail_schema import (
+    ARTIFACT_TYPES, extract_json, is_grounded, strip_ungrounded, user_message, validate,
+)
+
+log = logging.getLogger(__name__)
+
+MODEL_URL = os.getenv("SCAMTRAIL_MODEL_URL", "http://127.0.0.1:8080/v1/chat/completions")
+MODEL_NAME = os.getenv("SCAMTRAIL_MODEL_NAME", "default_model")
+MODEL_LABEL = os.getenv("SCAMTRAIL_MODEL_LABEL", "ScamTrail (Qwen3.5-4B + Adaption LoRA)")
+TIMEOUT_S = float(os.getenv("SCAMTRAIL_TIMEOUT_S", "90"))
+MAX_TOKENS = 450
+MAX_CHARS = 6000
+FLOOR_CATEGORIES = {"payment", "identity"}  # a fired payment/identity rule means at least "suspicious"
+
+# Deterministic (not generated) guidance: what typically comes next at each stage.
+NEXT_STEP = {
+    "advert": "Scam adverts usually move you to a personal WhatsApp/Telegram chat and promise selection without a real interview.",
+    "first_contact": "Next, scammers typically claim you are 'selected' quickly and push you towards a private chat or a form.",
+    "screening": "After a token 'interview', expect an offer that comes with a fee, deposit or document request.",
+    "offer": "The usual next step is a payment (registration, kit, verification, deposit) or a request for Aadhaar/PAN/bank details.",
+    "payment_or_data_request": "This is the point where money or identity is taken. Do not pay or share documents.",
+    "post_payment": "Expect further 'mandatory' fees. Stop paying, keep evidence and report at cybercrime.gov.in or call 1930.",
+}
+
+
+class ModelUnavailable(RuntimeError):
+    pass
+
+
+def _call_model(prompt: str) -> str:
+    body = {"model": MODEL_NAME, "messages": [{"role": "user", "content": prompt}], "temperature": 0.0,
+            "max_tokens": MAX_TOKENS, "chat_template_kwargs": {"enable_thinking": False}}
+    try:
+        with httpx.Client(timeout=TIMEOUT_S) as c:
+            r = c.post(MODEL_URL, json=body)
+            r.raise_for_status()
+            return r.json()["choices"][0]["message"]["content"] or ""
+    except (httpx.HTTPError, KeyError, ValueError) as exc:
+        raise ModelUnavailable(f"ScamTrail model server not reachable at {MODEL_URL}: {exc}") from exc
+
+
+def model_status() -> dict:
+    base = MODEL_URL.rsplit("/chat/completions", 1)[0]
+    try:
+        with httpx.Client(timeout=3) as c:
+            r = c.get(f"{base}/models")
+            ok = r.status_code == 200
+    except httpx.HTTPError:
+        ok = False
+    return {"available": ok, "url": MODEL_URL, "label": MODEL_LABEL}
+
+
+def _rule_floor(text: str) -> list[dict]:
+    matches = get_engine().evaluate(PostingInput(full_text=text))
+    return [{"rule_id": m.rule_id, "name": m.rule_name, "category": m.category, "matched_text": m.matched_text}
+            for m in matches if m.category in FLOOR_CATEGORIES]
+
+
+def analyze(artifact_type: str, text: str) -> dict:
+    if artifact_type not in ARTIFACT_TYPES:
+        raise ValueError(f"artifact_type must be one of {ARTIFACT_TYPES}")
+    text = text.strip()[:MAX_CHARS]
+    prompt = user_message(artifact_type, text)
+    t0 = time.time()
+    obj, raw, attempts = None, "", 0
+    for attempts in (1, 2):  # one retry on invalid JSON
+        raw = _call_model(prompt)
+        obj = extract_json(raw)
+        if obj is not None and validate(obj).ok:
+            break
+    latency = round(time.time() - t0, 2)
+    if obj is None:
+        return {"status": "model_output_invalid", "latency_s": latency, "attempts": attempts}
+
+    raw_tactics = obj.get("tactics") if isinstance(obj.get("tactics"), list) else []
+    clean = strip_ungrounded(obj, text)
+    dropped = len(raw_tactics) - len(clean["tactics"])
+    floor = _rule_floor(text)
+    verdict = clean.get("verdict")
+    floor_applied = False
+    if floor and verdict in ("likely_legit", "insufficient_info"):
+        verdict, floor_applied = "suspicious", True
+    risk = clean.get("risk_score") if isinstance(clean.get("risk_score"), int) else None
+    if floor_applied:
+        risk = max(risk or 0, 50)
+    return {
+        "status": "ok",
+        "model": MODEL_LABEL,
+        "verdict": verdict,
+        "model_verdict": clean.get("verdict"),
+        "risk_score": risk,
+        "stage": clean.get("stage"),
+        "next_step_warning": NEXT_STEP.get(clean.get("stage"), ""),
+        "tactics": clean["tactics"],
+        "evidence_dropped_ungrounded": dropped,
+        "scam_family": clean.get("scam_family"),
+        "language": clean.get("language"),
+        "explanation": clean.get("explanation", ""),
+        "next_safe_action": clean.get("next_safe_action", ""),
+        "rule_floor": {"applied": floor_applied, "rules": floor},
+        "schema_errors": validate(clean, text).errors,
+        "latency_s": latency,
+        "attempts": attempts,
+    }
+
+
+__all__ = ["analyze", "model_status", "ModelUnavailable", "NEXT_STEP", "is_grounded"]
