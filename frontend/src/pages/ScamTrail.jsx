@@ -94,6 +94,13 @@ function ResultsPanel() {
           ))}</tbody>
         </table>
       </div>
+      {res.dataset && (
+        <p className="mt-3 text-xs text-slate-600 dark:text-slate-300">
+          Training data: {res.dataset.unique_rows} rows ({res.dataset.by_source._emscad_partial + (res.dataset.by_source.emscad_v2_adapted || 0)} real EMSCAD postings
+          transformed with Adaption Adaptive Data, the rest generated with Invent-a-Dataset) · languages: {Object.entries(res.dataset.languages).map(([k, v]) => `${k} ${v}`).join(", ")}
+          · {res.dataset.adaption_credits_used} Adaption credits · trained with AutoScientist.
+        </p>
+      )}
     </Card>
   );
 }

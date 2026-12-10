@@ -352,5 +352,27 @@
     "fnr": 0.0
    }
   }
+ },
+ "dataset": {
+  "unique_rows": 2000,
+  "class_balance": {
+   "scam_or_suspicious": 1013,
+   "legit_or_insufficient": 987
+  },
+  "languages": {
+   "en": 1584,
+   "hi": 84,
+   "hinglish": 332
+  },
+  "by_source": {
+   "_emscad_partial": 470,
+   "invent_s1_india_posts": 235,
+   "invent_s2_chats_by_stage": 292,
+   "invent_s3_hard_negatives": 159,
+   "invent_s4_ambiguous_short": 75,
+   "emscad_v2_adapted": 494,
+   "invent_s5_hinglish_only": 275
+  },
+  "adaption_credits_used": 123.0
  }
 }

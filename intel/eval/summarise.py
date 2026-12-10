@@ -53,7 +53,7 @@ def main() -> None:
                    "A = existing ScamShield (TF-IDF+LR retrained on grouped split + rules). B = Qwen3.5-4B, no training. "
                    "C = Qwen3.5-4B + Adaption AutoScientist LoRA. Same inputs; B/C share prompt, greedy decoding and parser.",
                    "Positive = likely_scam or suspicious. 95% CIs: 1,000x bootstrap. Synthetic sets are small: read CIs.", ""]
-    for s in ("A", "B", "C"):
+    for s in ("A", "B", "C"):  # dataset key added after the loop
         rows = load(s)
         if not rows:
             continue
@@ -72,6 +72,14 @@ def main() -> None:
                                            [r["positive"] for r in auth if r["language"] == lang])
                               for lang in ("en", "hinglish", "hi") if any(r["language"] == lang for r in auth)}
         out[s] = res
+    rep = INTEL / "results/train_v2_report.json"
+    if rep.exists():
+        r = json.loads(rep.read_text())
+        import csv
+        credits = sum(float(x["estimated_credits"] or 0) for x in csv.DictReader(open(INTEL / "results/credit_ledger.csv"))
+                      if "RUN" in x["operation"])
+        out["dataset"] = {"unique_rows": r["unique_rows"], "class_balance": r["class_balance_unique"],
+                          "languages": r["languages_unique"], "by_source": r["by_source"], "adaption_credits_used": credits}
     (INTEL / "results/summary.json").write_text(json.dumps(out, indent=1))
 
     def table(keys, title):
