@@ -31,7 +31,7 @@ csv.field_size_limit(sys.maxsize)
 ART_RE = re.compile(r"ARTIFACT_TYPE: (\w+)\nARTIFACT:\n(.*)", re.S)
 TASK_RE = re.compile(r"\b(top[- ]?up|recharge task|unlock (?:tasks?|withdrawal)|prepaid task|combo (?:task|order)|like (?:youtube )?videos|rate (?:hotels|products)|5 star rating)\b", re.I)
 PII_RE = re.compile(r"(\b[6-9]\d{9}\b|\b\d{4}[ -]\d{4}[ -]\d{4}\b|\b[A-Z]{5}\d{4}[A-Z]\b|\b(?:\d[ -]?){15,18}\d\b|[\w.+-]+@(?!example\.)[\w-]+\.(?:com|in|net|org)\b)")
-ALLOWED_EMAIL_HINT = re.compile(r"@(gmail|yahoo|outlook|hotmail|rediffmail)\.com\b", re.I)  # free-mail is a signal; local part is fictional
+ALLOWED_EMAIL_HINT = re.compile(r"@((gmail|yahoo|outlook|hotmail|rediffmail)\.com\b|[\w.-]*example[\w.-]*)", re.I)  # free-mail is a signal; local part is fictional
 
 
 def shingles(t: str, n: int = 5) -> set[str]:
