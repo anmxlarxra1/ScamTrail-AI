@@ -1,0 +1,9 @@
+19:22 run1 {"status": "running", "iterations_completed": 2.0, "best_win_rate": 0.6466, "download_available": false, "error": null}
+19:22 run2 {"status": "running", "iterations_completed": 0.0, "best_win_rate": null, "download_available": false, "error": null}
+19:40 run1 {"status": "succeeded", "iterations_completed": 3.0, "best_win_rate": 0.7112, "download_available": true, "error": null}
+19:42 run1 after_training exit 1
+19:44 run2 {"status": "running", "iterations_completed": 1.0, "best_win_rate": 0.627, "download_available": false, "error": null}
+20:11 run2 {"status": "running", "iterations_completed": 2.0, "best_win_rate": 0.6595, "download_available": false, "error": null}
+20:33 run2 {"status": "succeeded", "iterations_completed": 3.0, "best_win_rate": 0.6595, "download_available": true, "error": null}
+21:11 run2 after_training exit 0
+ORCHESTRATION-DONE

@@ -4,3 +4,4 @@ models/
 data/raw/
 results/raw/
 *.tgz
+results/.gpu.lock
