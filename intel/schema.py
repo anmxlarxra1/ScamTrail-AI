@@ -53,6 +53,12 @@ SYSTEM_PROMPT = (
 )
 
 
+def user_message(artifact_type: str, artifact: str) -> str:
+    """The ONE input format used for SFT training rows, system B and system C (no separate system role,
+    because AutoScientist's chat template for prompt/completion rows is not documented)."""
+    return f"{SYSTEM_PROMPT}\n\n{build_prompt(artifact_type, artifact)}"
+
+
 def build_prompt(artifact_type: str, artifact: str) -> str:
     """User-turn text given to every model (B and C) and used as the SFT prompt."""
     if artifact_type not in ARTIFACT_TYPES:

@@ -20,7 +20,7 @@ sys.path.insert(0, str(INTEL))
 from mlx_lm import generate, load  # noqa: E402
 from mlx_lm.sample_utils import make_sampler  # noqa: E402
 
-from schema import SCHEMA_VERSION, SYSTEM_PROMPT, build_prompt, extract_json, validate  # noqa: E402
+from schema import SCHEMA_VERSION, extract_json, user_message, validate  # noqa: E402
 
 SETS = ["T2.jsonl", "T3.jsonl", "T4.jsonl", "T5.jsonl", "T6_external.jsonl", "T1_emscad_llm.jsonl"]
 MAX_TOKENS = 450
@@ -33,8 +33,7 @@ class Runner:
         self.sampler = make_sampler(temp=0.0)
 
     def __call__(self, artifact_type: str, text: str) -> dict:
-        msgs = [{"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": build_prompt(artifact_type, text[:MAX_CHARS])}]
+        msgs = [{"role": "user", "content": user_message(artifact_type, text[:MAX_CHARS])}]
         try:  # Qwen3.x: disable 'thinking' so B and C both emit JSON directly
             prompt = self.tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False)
         except TypeError:

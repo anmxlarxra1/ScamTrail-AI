@@ -1,2 +1,6 @@
 timestamp_ist,operation,params,estimated_credits,actual_credits,balance_after,purpose,measured_improvement
 2026-12-10 15:40,invent estimate x4 (100/300/600/1000 rows),estimate=True,0,0,1500,"price discovery: 0.1 credit/row flat",n/a
+2026-12-10 15:10,upload,emscad_adapt_input.csv as scamtrail-emscad-train-450,0,0,,dataset for free adapt estimate,
+2026-12-10 15:10,adapt estimate,adapt_only,"{'estimatedCreditsConsumed': 5, 'estimate': True}",0,,price discovery,
+2026-12-10 15:11,adapt estimate,adapt+localize_IN_en_0.3,"{'estimatedCreditsConsumed': 6, 'estimate': True}",0,,price discovery,
+2026-12-10 15:11,adapt estimate,localize_IN_hi_0.2,6,0,,price discovery,
