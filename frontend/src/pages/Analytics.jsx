@@ -9,7 +9,7 @@ import { useApi } from "../hooks/useApi";
 import { api } from "../services/api";
 import { LEVEL_STYLES, categoryLabel, shortDate } from "../utils/format";
 
-const PALETTE = ["#8b5cf6", "#3b82f6", "#22d3ee", "#6366f1", "#a78bfa", "#0ea5e9", "#818cf8", "#38bdf8", "#c084fc", "#60a5fa"];
+const PALETTE = ["#b97f0a", "#2a2f39", "#e8a317", "#12151b", "#e8a317", "#7a6a45", "#5f6673", "#b0a48a", "#d9b25c", "#8b8f99"];
 
 function ChartCard({ icon, title, subtitle, children, className = "", loading, h = "h-72" }) {
   return (
@@ -79,7 +79,7 @@ export default function Analytics() {
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Line yAxisId="c" type="monotone" dataKey="HIGH" name="High risk" stroke={LEVEL_STYLES.HIGH.color} strokeWidth={2.5} dot={false} />
                 <Line yAxisId="c" type="monotone" dataKey="LOW" name="Low risk" stroke={LEVEL_STYLES.LOW.color} strokeWidth={2.5} dot={false} />
-                <Line yAxisId="s" type="monotone" dataKey="avg_score" name="Avg score" stroke="#8b5cf6" strokeDasharray="5 4" strokeWidth={2} dot={false} connectNulls />
+                <Line yAxisId="s" type="monotone" dataKey="avg_score" name="Avg score" stroke="#b97f0a" strokeDasharray="5 4" strokeWidth={2} dot={false} connectNulls />
               </LineChart>
             </ResponsiveContainer>
           </ChartCard>

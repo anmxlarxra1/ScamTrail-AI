@@ -5,7 +5,7 @@ import {
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, EmptyState, ErrorState, PageHeader, RiskBadge, SectionTitle, Skeleton, StatCard, Spinner } from "../components/ui";
 import { useApi } from "../hooks/useApi";
 import { useToast } from "../components/Toast";
@@ -13,11 +13,11 @@ import { api } from "../services/api";
 import { LEVEL_STYLES, formatDate, shortDate } from "../utils/format";
 
 export const tooltipStyle = {
-  contentStyle: { background: "rgba(10,15,36,.95)", border: "1px solid rgba(148,163,184,.25)", borderRadius: 12, color: "#e2e8f0", fontSize: 12 },
-  itemStyle: { color: "#e2e8f0" },
-  labelStyle: { color: "#94a3b8" },
+  contentStyle: { background: "rgba(10,15,36,.95)", border: "1px solid rgba(148,163,184,.25)", borderRadius: 12, color: "#d8d1c2", fontSize: 12 },
+  itemStyle: { color: "#d8d1c2" },
+  labelStyle: { color: "#8b8576" },
 };
-export const axisProps = { stroke: "#94a3b8", fontSize: 11, tickLine: false, axisLine: false };
+export const axisProps = { stroke: "#8b8576", fontSize: 11, tickLine: false, axisLine: false };
 
 export function DemoLoader({ onLoaded }) {
   const { notify } = useToast();
@@ -34,6 +34,9 @@ export function DemoLoader({ onLoaded }) {
       setBusy(false);
     }
   };
+  const [publicDemo, setPublicDemo] = useState(false);
+  useEffect(() => { api.scamtrailStatus().then((s) => setPublicDemo(!!s.public_demo)).catch(() => {}); }, []);
+  if (publicDemo) return <span className="eyebrow self-center">Public demo · read-only</span>;
   return (
     <button className="btn-ghost" onClick={load} disabled={busy}>
       {busy ? <Spinner /> : <Sparkles className="h-4 w-4" />} Load demo data
@@ -61,7 +64,7 @@ export default function Dashboard() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard loading={loading} icon={FileSearch} label="Postings analysed" value={data?.total_analyzed ?? 0}
-          hint={data?.average_risk_score != null ? `Average risk score ${data.average_risk_score}` : "No analyses yet"} accent="#8b5cf6" />
+          hint={data?.average_risk_score != null ? `Average risk score ${data.average_risk_score}` : "No analyses yet"} accent="#b97f0a" />
         <StatCard loading={loading} icon={ShieldAlert} label="High risk" value={data?.high_risk ?? 0} hint="Score 60–100" accent={LEVEL_STYLES.HIGH.color} />
         <StatCard loading={loading} icon={AlertTriangle} label="Medium risk" value={data?.medium_risk ?? 0} hint="Score 30–59" accent={LEVEL_STYLES.MEDIUM.color} />
         <StatCard loading={loading} icon={CheckCircle2} label="Low risk" value={data?.low_risk ?? 0} hint="Score 0–29 (not a guarantee)" accent={LEVEL_STYLES.LOW.color} />
@@ -109,16 +112,16 @@ export default function Dashboard() {
                     <AreaChart data={data.weekly_activity.map((d) => ({ ...d, day: shortDate(d.date) }))}>
                       <defs>
                         <linearGradient id="wk" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.5} />
-                          <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0} />
+                          <stop offset="0%" stopColor="#b97f0a" stopOpacity={0.5} />
+                          <stop offset="100%" stopColor="#b97f0a" stopOpacity={0} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,.12)" vertical={false} />
                       <XAxis dataKey="day" {...axisProps} />
                       <YAxis allowDecimals={false} {...axisProps} width={30} />
                       <Tooltip {...tooltipStyle} />
-                      <Area type="monotone" dataKey="total" name="Total" stroke="#8b5cf6" strokeWidth={2.5} fill="url(#wk)" />
-                      <Area type="monotone" dataKey="HIGH" name="High risk" stroke="#ef4444" strokeWidth={2} fill="transparent" />
+                      <Area type="monotone" dataKey="total" name="Total" stroke="#b97f0a" strokeWidth={2.5} fill="url(#wk)" />
+                      <Area type="monotone" dataKey="HIGH" name="High risk" stroke="#c8372d" strokeWidth={2} fill="transparent" />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -160,7 +163,7 @@ export default function Dashboard() {
                       <XAxis type="number" allowDecimals={false} {...axisProps} />
                       <YAxis type="category" dataKey="rule_id" {...axisProps} width={36} />
                       <Tooltip {...tooltipStyle} formatter={(v, n, p) => [v, p.payload.rule_name]} />
-                      <Bar dataKey="count" radius={[0, 6, 6, 0]} fill="#6366f1" />
+                      <Bar dataKey="count" radius={[0, 6, 6, 0]} fill="#12151b" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

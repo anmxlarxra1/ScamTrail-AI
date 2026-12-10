@@ -63,7 +63,7 @@ def model_status() -> dict:
             ok = r.status_code == 200
     except httpx.HTTPError:
         ok = False
-    return {"available": ok, "url": MODEL_URL, "label": MODEL_LABEL}
+    return {"available": ok, "url": MODEL_URL, "label": MODEL_LABEL, "public_demo": os.getenv("PUBLIC_DEMO") == "1"}
 
 
 def _rule_floor(text: str) -> list[dict]:

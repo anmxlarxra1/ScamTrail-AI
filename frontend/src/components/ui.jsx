@@ -101,10 +101,10 @@ export function ErrorState({ error, onRetry }) {
   );
 }
 
-export function StatCard({ icon: Icon, label, value, hint, accent = "#8b5cf6", loading }) {
+export function StatCard({ icon: Icon, label, value, hint, accent = "#b97f0a", loading }) {
   return (
     <div className="glass glass-hover relative overflow-hidden p-5">
-      <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full opacity-20 blur-2xl" style={{ background: accent }} />
+      <div className="absolute inset-y-0 left-0 w-1" style={{ background: accent }} />
       <div className="flex items-center justify-between">
         <p className="muted text-xs font-semibold uppercase tracking-wider">{label}</p>
         {Icon && (

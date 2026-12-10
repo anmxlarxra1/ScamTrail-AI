@@ -84,7 +84,7 @@ function Measured() {
     <section className="rule mx-auto max-w-6xl px-5 py-16">
       <p className="eyebrow">Measured, not claimed</p>
       <h2 className="mt-2 max-w-2xl text-3xl font-bold">Where today's checks fail, and what training has to fix</h2>
-      <p className="muted mt-2 max-w-2xl text-sm">Frozen test sets, built before any training data. EMSCAD rows are real postings; the chat and Hinglish sets are synthetic test conversations. Method in SUBMISSION.md.</p>
+      <p className="muted mt-2 max-w-2xl text-sm">Frozen test sets, built before any training data. EMSCAD rows are real postings; the chat and Hinglish sets are synthetic test conversations. <Link to="/model" className="underline">Full results and method</Link>.</p>
       <div className="mt-6 overflow-x-auto">
         <table className="w-full min-w-[600px] text-sm">
           <thead><tr className="border-b border-ink/25 text-left dark:border-white/15">
@@ -124,7 +124,7 @@ export default function Landing() {
             <span className="font-display text-lg font-bold tracking-tight text-white">ScamTrail</span>
           </Link>
           <div className="flex items-center gap-1 text-sm sm:gap-3">
-            <Link to="/about" className="hidden px-2 text-white/70 hover:text-white sm:inline">Method</Link>
+            <Link to="/model" className="hidden px-2 text-white/70 hover:text-white sm:inline">Model &amp; evidence</Link>
             <Link to="/analyze" className="hidden px-2 text-white/70 hover:text-white sm:inline">Classic analyzer</Link>
             <Link to="/scamtrail" className="btn bg-trail text-ink hover:bg-trail-deep">Check a message</Link>
           </div>

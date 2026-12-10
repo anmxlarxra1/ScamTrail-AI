@@ -9,6 +9,7 @@ import { api } from "../services/api";
 
 const NAV = [
   { to: "/scamtrail", label: "Check a message", icon: Radar },
+  { to: "/model", label: "Model & evidence", icon: BarChart3 },
   { to: "/analyze", label: "Classic analyzer", icon: ScanSearch },
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/history", label: "History", icon: History },
@@ -104,7 +105,7 @@ export default function Layout() {
           </div>
         </header>
         <main className="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-8">
-          <Outlet />
+          <div key={loc.pathname} className="animate-fade-up"><Outlet /></div>
         </main>
       </div>
     </div>

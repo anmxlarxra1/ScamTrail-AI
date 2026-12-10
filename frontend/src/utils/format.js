@@ -11,17 +11,17 @@ export function levelForScore(score) {
 
 export const LEVEL_STYLES = {
   LOW: {
-    color: "#10b981",
+    color: "#1e7a55",
     chip: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/20",
     label: "Low risk",
   },
   MEDIUM: {
-    color: "#f59e0b",
+    color: "#e8a317",
     chip: "bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/20",
     label: "Medium risk",
   },
   HIGH: {
-    color: "#ef4444",
+    color: "#c8372d",
     chip: "bg-rose-500/10 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/20",
     label: "High risk",
   },

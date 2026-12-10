@@ -70,6 +70,7 @@ cd intel && python3.13 -m venv .venv && .venv/bin/pip install -r requirements.tx
 API_PORT=8001 ./start_demo.sh                   # model server + backend + UI -> http://localhost:5173/scamtrail
 PUBLIC=1 API_PORT=8001 ./start_demo.sh          # single-origin build for a tunnel (history/delete disabled); then: ngrok http 5173
 ```
+**Zero-cost hosting, as checked:** Adaption's inference API serves only its own catalogue models (9 hosted models); our fine-tuned LoRA cannot be hosted there. Options: (1) **tunnel from the demo Mac** (`PUBLIC=1 ./start_demo.sh` then `ngrok http 5173`): free, real model, needs the Mac running; (2) Hugging Face Spaces free CPU with a 4-bit GGUF of the merged model: free but about 60-90 s per analysis; (3) recorded video as a fallback. Recommended: (1) during judging plus (3).
 Requires Apple Silicon (MLX). The 4-bit model needs about 3.2 GB of memory and runs at about 27 tokens/s on a MacBook Air M4 (8-12 s per analysis).
 
 ## 8. What existed before vs what we built

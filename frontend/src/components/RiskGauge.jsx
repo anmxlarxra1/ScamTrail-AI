@@ -31,9 +31,9 @@ export default function RiskGauge({ score = 0, size = 220, label = "Risk score" 
       <svg width={size} height={size} className="rotate-[135deg]">
         <defs>
           <linearGradient id="gauge-track" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#10b981" />
-            <stop offset="50%" stopColor="#f59e0b" />
-            <stop offset="100%" stopColor="#ef4444" />
+            <stop offset="0%" stopColor="#1e7a55" />
+            <stop offset="50%" stopColor="#e8a317" />
+            <stop offset="100%" stopColor="#c8372d" />
           </linearGradient>
         </defs>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round"
