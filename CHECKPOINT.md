@@ -8,10 +8,11 @@ Secrets: `intel/.env` (gitignored; pre-commit hook blocks keys). Credits: 123 us
 |---|---|---|
 | Train set v1 (1,325 rows) | dataset b619b152-2488-4487-8d5c-cb840376df64 | uploaded |
 | Train set v2 (2,084 rows) | dataset d6aabd3f-03a7-48a0-a824-6407a8ca378a | uploaded |
-| Run 1 (v1) | 49ab2b49-df04-43e4-aaeb-7fa0a377361c | running, iter 2/3, win 0.65 |
+| Run 1 (v1) | 49ab2b49-df04-43e4-aaeb-7fa0a377361c | SUCCEEDED 19:40, win 0.71, best = LoRA r32/a64; adapter in intel/models/peft-run1 (.tar.zst) |
 | Run 2 (v2) | 7d7cdba0-bfe9-495e-b23e-31c7d8e75022 | running, iter 0/3 |
 
 ## Running locally
+App: `PUBLIC=1 ./start_demo.sh` (auto ports; API ended up on :8001 because :8000 is another app). C1 dev eval: `after_training.py <run1> run1` (log results/after_training_run1.log).
 `intel/scripts/orchestrate_runs.py` (log: intel/results/orchestrate.log) monitors both runs and, on success,
 runs `after_training.py <run_id> <label>` = download -> PEFT->MLX -> dev-only eval (results/C_<label>_dev_predictions.jsonl).
 
