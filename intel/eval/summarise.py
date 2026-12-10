@@ -1,0 +1,104 @@
+"""Build results/RESULTS.md + results/summary.json from <S>_predictions.jsonl (S in A, B, C).
+Real (EMSCAD) and synthetic sets are reported in separate tables. Usage: python eval/summarise.py
+"""
+from __future__ import annotations
+
+import json
+import statistics
+import sys
+from pathlib import Path
+
+INTEL = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(INTEL))
+from eval.metrics import binary, bootstrap_ci, early_warning, prefix_fpr  # noqa: E402
+
+SETS = {"T1_llm": "EMSCAD real postings (grouped split, 66 fraud groups / 225 genuine)",
+        "T2": "Authored EN artifacts", "T3": "Authored Hinglish + Hindi", "T4": "Unseen family: task scams",
+        "T5": "Authored India postings", "T6_external": "Third-party code-mixed (MIT)"}
+REAL = {"T1_llm"}
+
+
+def load(s: str) -> list[dict]:
+    p = INTEL / f"results/{s}_predictions.jsonl"
+    return [json.loads(l) for l in open(p, encoding="utf-8")] if p.exists() else []
+
+
+def llm_extras(rows: list[dict]) -> dict:
+    """Only for B/C: JSON validity, schema, grounding, stage accuracy, tactic P/R, latency."""
+    preds = [r["pred"] for r in rows if isinstance(r.get("pred"), dict) and "json_valid" in r["pred"]]
+    if not preds:
+        return {}
+    g = sum(p["grounded"] for p in preds); u = sum(p["ungrounded"] for p in preds)
+    stage_items = [r for r in rows if r["gold"].get("stage") and r["pred"].get("json")]
+    stage_acc = (sum(r["pred"]["json"].get("stage") == r["gold"]["stage"] for r in stage_items) / len(stage_items)) if stage_items else None
+    tp = fp = fn = 0
+    for r in rows:
+        if "tactics" not in r["gold"] or not r["pred"].get("json"):
+            continue
+        gold = set(r["gold"]["tactics"])
+        pred = {t.get("tactic") for t in (r["pred"]["json"].get("tactics") or []) if isinstance(t, dict)}
+        tp += len(gold & pred); fp += len(pred - gold); fn += len(gold - pred)
+    lat = [p["latency_s"] for p in preds]
+    return {"json_valid": round(sum(p["json_valid"] for p in preds) / len(preds), 4),
+            "schema_ok": round(sum(p["schema_ok"] for p in preds) / len(preds), 4),
+            "grounding_rate": round(g / (g + u), 4) if g + u else None,
+            "stage_acc": round(stage_acc, 4) if stage_acc is not None else None,
+            "tactic_precision": round(tp / (tp + fp), 4) if tp + fp else None,
+            "tactic_recall": round(tp / (tp + fn), 4) if tp + fn else None,
+            "latency_p50_s": round(statistics.median(lat), 2)}
+
+
+def main() -> None:
+    out, md = {}, ["# ScamTrail evaluation results", "",
+                   "A = existing ScamShield (TF-IDF+LR retrained on grouped split + rules). B = Qwen3.5-4B, no training. "
+                   "C = Qwen3.5-4B + Adaption AutoScientist LoRA. Same inputs; B/C share prompt, greedy decoding and parser.",
+                   "Positive = likely_scam or suspicious. 95% CIs: 1,000x bootstrap. Synthetic sets are small: read CIs.", ""]
+    for s in ("A", "B", "C"):
+        rows = load(s)
+        if not rows:
+            continue
+        res = {}
+        for key in SETS:
+            sub = [r for r in rows if r["set"] == key]
+            if sub:
+                yt = [r["gold"]["is_scam"] for r in sub]; yp = [r["positive"] for r in sub]
+                res[key] = {**binary(yt, yp), "f1_ci95": bootstrap_ci(yt, yp), **llm_extras(sub)}
+        chats = [r for r in rows if "prefix_flags" in r]
+        fl = lambda r: {int(k): v for k, v in r["prefix_flags"].items()}  # noqa: E731
+        res["early_warning"] = early_warning([{"payment_turn": r["gold"].get("payment_turn"), "prefix_flags": fl(r)} for r in chats if r["gold"]["is_scam"]])
+        res["prefix_fpr_legit"] = prefix_fpr([{"prefix_flags": fl(r)} for r in chats if not r["gold"]["is_scam"]])
+        auth = [r for r in rows if r["set"] in ("T2", "T3", "T5")]
+        res["by_language"] = {lang: binary([r["gold"]["is_scam"] for r in auth if r["language"] == lang],
+                                           [r["positive"] for r in auth if r["language"] == lang])
+                              for lang in ("en", "hinglish", "hi") if any(r["language"] == lang for r in auth)}
+        out[s] = res
+    (INTEL / "results/summary.json").write_text(json.dumps(out, indent=1))
+
+    def table(keys, title):
+        md.extend([f"## {title}", "", "| Set | Sys | n | P | R | F1 [95% CI] | FPR | JSON ok | Grounded | Stage acc |",
+                   "|---|---|---|---|---|---|---|---|---|---|"])
+        for k in keys:
+            for s, res in out.items():
+                m = res.get(k)
+                if m:
+                    md.append(f"| {SETS[k]} | {s} | {m['n']} | {m['precision']:.2f} | {m['recall']:.2f} | {m['f1']:.2f} {m['f1_ci95']} | "
+                              f"{m['fpr']:.2f} | {m.get('json_valid', '-')} | {m.get('grounding_rate', '-')} | {m.get('stage_acc', '-')} |")
+        md.append("")
+    table([k for k in SETS if k in REAL], "Real-world data")
+    table([k for k in SETS if k not in REAL], "Synthetic / external test sets (not real-world evidence)")
+    md.extend(["## Early warning (scam chats: flagged on the messages BEFORE the money/ID request)", "",
+               "| Sys | chats | warned before payment | rate | mean lead (messages) | legit-prefix FPR |", "|---|---|---|---|---|---|"])
+    for s, res in out.items():
+        e, f = res["early_warning"], res["prefix_fpr_legit"]
+        if e.get("n"):
+            md.append(f"| {s} | {e['n']} | {e['warned_before_payment']} | {e['rate']:.2f} | {e['mean_lead_messages']} | {f.get('rate')} |")
+    md.extend(["", "## By language (authored sets T2+T3+T5)", "", "| Sys | lang | n | R | F1 | FPR |", "|---|---|---|---|---|---|"])
+    for s, res in out.items():
+        for lang, m in res["by_language"].items():
+            md.append(f"| {s} | {lang} | {m['n']} | {m['recall']:.2f} | {m['f1']:.2f} | {m['fpr']:.2f} |")
+    (INTEL / "results/RESULTS.md").write_text("\n".join(md) + "\n")
+    print("\n".join(md))
+
+
+if __name__ == "__main__":
+    main()
