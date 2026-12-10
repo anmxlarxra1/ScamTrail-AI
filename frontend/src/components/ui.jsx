@@ -5,11 +5,9 @@ import { LEVEL_STYLES, SEVERITY_STYLES } from "../utils/format";
 export function Logo({ compact = false }) {
   return (
     <Link to="/" className="flex items-center gap-2.5">
-      <img src="/shield.svg" alt="" className="h-8 w-8 drop-shadow-[0_0_12px_rgba(139,92,246,.5)]" />
+      <img src="/scamtrail.svg" alt="" className="h-8 w-8" />
       {!compact && (
-        <span className="font-display text-lg font-bold text-slate-900 dark:text-white">
-          ScamShield <span className="gradient-text">AI</span>
-        </span>
+        <span className="font-display text-lg font-bold tracking-tight text-ink dark:text-white">ScamTrail</span>
       )}
     </Link>
   );

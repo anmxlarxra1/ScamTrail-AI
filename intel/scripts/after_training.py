@@ -10,7 +10,6 @@ import json
 import os
 import subprocess
 import sys
-import tarfile
 from pathlib import Path
 
 from dotenv import dotenv_values
@@ -31,15 +30,15 @@ if not tgz.exists():
         r.stream_to_file(tgz)
 peft = ROOT / f"models/peft-{label}"
 peft.mkdir(parents=True, exist_ok=True)
-with tarfile.open(tgz) as t:
-    for m in t.getmembers():
-        name = Path(m.name).name
-        if m.isfile() and (name == "adapter_config.json" or name.endswith(".safetensors")):
-            m.name = name  # flatten; prevents path traversal
-            t.extract(m, peft, filter="data")
+# Archive is a Zstandard tar (.tar.zst): extract ONLY the adapter files with bsdtar (no paths, no other members).
+for member in ("./adapter_config.json", "./adapter_model.safetensors", "./chat_template.jinja"):
+    subprocess.run(["tar", "-xf", str(tgz), "-C", str(peft), "-s", ",^.*/,,", member], check=True)
 print("extracted:", sorted(p.name for p in peft.iterdir()))
 
 py = str(ROOT / ".venv/bin/python")
+import fcntl  # one local GPU job at a time (C1/C2 evaluations never overlap)
+_lock = open(ROOT / "results/.gpu.lock", "w")
+fcntl.flock(_lock, fcntl.LOCK_EX)
 subprocess.run([py, "scripts/peft_to_mlx.py", str(peft), "models/qwen3.5-4b-4bit", f"models/adapter-{label}"], cwd=ROOT, check=True)
 subprocess.run([py, "-W", "ignore", "eval/run_llm.py", "--system", "C", "--model", "models/qwen3.5-4b-4bit",
                 "--adapter", f"models/adapter-{label}", "--data-dir", "data/dev", "--sets", "DEV.jsonl", "emscad_dev_v2.jsonl",

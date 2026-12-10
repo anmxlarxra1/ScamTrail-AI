@@ -20,3 +20,6 @@ frontend/.env
 Thumbs.db
 .vscode/
 .idea/
+
+# ScamTrail demo logs
+.demo-logs/

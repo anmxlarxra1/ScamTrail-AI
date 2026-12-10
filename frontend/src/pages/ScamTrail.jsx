@@ -1,25 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, HelpCircle, ImageUp, PlayCircle, Radar, ShieldAlert } from "lucide-react";
+import { ImageUp, PencilLine, PlayCircle, Radar, ScanSearch } from "lucide-react";
 import { api } from "../services/api";
-import { Card, PageHeader, Spinner } from "../components/ui";
+import { Spinner } from "../components/ui";
+import { ChatView, RiskMeter, StageTrail, TACTIC_LABEL, VerdictBadge, parseChat } from "../components/trail";
 
-const STAGES = [
-  ["advert", "Advert"], ["first_contact", "First contact"], ["screening", "Screening"],
-  ["offer", "Offer"], ["payment_or_data_request", "Money / ID request"], ["post_payment", "After payment"],
-];
-const VERDICT = {
-  likely_scam: { label: "Likely scam", cls: "bg-red-600 text-white", icon: ShieldAlert },
-  suspicious: { label: "Suspicious", cls: "bg-amber-500 text-black", icon: AlertTriangle },
-  likely_legit: { label: "Likely legitimate", cls: "bg-emerald-600 text-white", icon: CheckCircle2 },
-  insufficient_info: { label: "Not enough information", cls: "bg-slate-500 text-white", icon: HelpCircle },
-};
-const TACTIC_LABEL = {
-  fee_or_deposit: "Fee or deposit", personal_payment_channel: "Personal payment channel",
-  identity_data_request: "ID / bank / OTP request", unrealistic_pay: "Unrealistic pay",
-  no_real_selection: "No real selection", urgency: "Pressure / urgency", channel_shift: "Moves to private chat",
-  unverifiable_identity: "Unverifiable recruiter", task_topup: "Pay-to-earn tasks",
-  certificate_for_money: "Certificate for money", vague_role: "Vague role",
-};
 // Demo inputs written for the UI (NOT taken from any evaluation set).
 const EXAMPLES = [
   { name: "Hinglish WhatsApp chat", type: "chat", text:
@@ -28,49 +12,13 @@ const EXAMPLES = [
     "Remote Data Science Internship (1 month). Certificate + LOR guaranteed for every participant. Learn at your own pace with recorded videos. Program fee Rs 1,999. Seats closing tonight!" },
   { name: "Genuine startup offer", type: "chat", text:
     "[Recruiter]: Hi Meghna, thanks for the two technical rounds. We'd like to offer you the backend intern role, 20k/month, onsite in Pune.\n[Candidate]: Is there any fee or deposit?\n[Recruiter]: None at all. The offer letter will come from our company email and you can verify the role on our careers page." },
+  { name: "Too little to judge", type: "sms", text: "Hi, we saw your resume. Are you interested in a part time job? Reply YES." },
 ];
+const TYPES = [["job_post", "Job / internship post"], ["chat", "Recruiter chat"], ["offer_letter", "Offer letter"], ["email", "Email"], ["sms", "SMS"]];
 
-function highlight(text, tactics) {
-  const quotes = (tactics || []).map((t) => t.evidence).filter(Boolean);
-  if (!quotes.length) return [text];
-  const lower = text.toLowerCase();
-  const marks = [];
-  quotes.forEach((q) => {
-    const i = lower.indexOf(q.toLowerCase());
-    if (i >= 0) marks.push([i, i + q.length]);
-  });
-  marks.sort((a, b) => a[0] - b[0]);
-  const out = [];
-  let pos = 0;
-  marks.forEach(([s, e], k) => {
-    if (s < pos) return;
-    out.push(text.slice(pos, s));
-    out.push(<mark key={k} className="rounded bg-red-200 px-0.5 text-red-900 dark:bg-red-900/60 dark:text-red-100">{text.slice(s, e)}</mark>);
-    pos = e;
-  });
-  out.push(text.slice(pos));
-  return out;
-}
-
-function StageBar({ stage }) {
-  const idx = STAGES.findIndex(([k]) => k === stage);
-  return (
-    <ol className="flex flex-wrap gap-1" aria-label="Scam journey stage">
-      {STAGES.map(([k, label], i) => (
-        <li key={k} aria-current={i === idx ? "step" : undefined}
-          className={`rounded-full px-3 py-1 text-xs font-medium ${i === idx ? "bg-violet-600 text-white"
-            : i < idx ? "bg-violet-200 text-violet-900 dark:bg-violet-900/50 dark:text-violet-100" : "bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300"}`}>
-          {label}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-
-const SYS_LABEL = { A: "Original ScamShield", B: "Qwen3.5-4B (untrained)", C: "ScamTrail (Adaption-trained)" };
+const SYS_LABEL = { A: "Original keyword + ML", B: "Qwen3.5-4B (untrained)", C: "ScamTrail (Adaption-trained)" };
 const ROWS = [
-  ["Real job postings (EMSCAD) F1", (r) => r.T1_llm?.f1], ["Real postings recall", (r) => r.T1_llm?.recall],
+  ["Real postings (EMSCAD) F1", (r) => r.T1_llm?.f1], ["Real postings recall", (r) => r.T1_llm?.recall],
   ["Real postings false-positive rate", (r) => r.T1_llm?.fpr], ["Hinglish + Hindi F1", (r) => r.T3?.f1],
   ["Unseen scam type (task scams) F1", (r) => r.T4?.f1], ["Warned before money request", (r) => r.early_warning?.rate],
 ];
@@ -82,26 +30,25 @@ function ResultsPanel() {
   const systems = ["A", "B", "C"].filter((s) => res[s]);
   const fmt = (v) => (v == null ? "–" : `${Math.round(v * 100)}%`);
   return (
-    <Card>
-      <h2 className="mb-1 font-semibold">Measured results (frozen test sets)</h2>
-      <p className="mb-3 text-xs text-slate-500">Real-world numbers come from EMSCAD postings never seen in training. Other sets are synthetic or third-party; see intel/results/RESULTS.md.</p>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead><tr><th className="py-1 text-left">Metric</th>{systems.map((s) => <th key={s} className="px-2 text-right">{SYS_LABEL[s]}</th>)}</tr></thead>
+    <section className="glass p-5">
+      <p className="eyebrow">Measured results · frozen test sets</p>
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full min-w-[520px] text-sm">
+          <thead><tr className="border-b border-ink/20 text-left dark:border-white/15"><th className="py-1.5 font-medium">Metric</th>{systems.map((s) => <th key={s} className="px-2 text-right font-medium">{SYS_LABEL[s]}</th>)}</tr></thead>
           <tbody>{ROWS.map(([label, get]) => (
-            <tr key={label} className="border-t dark:border-slate-700"><td className="py-1">{label}</td>
-              {systems.map((s) => <td key={s} className="px-2 text-right font-mono">{fmt(get(res[s]))}</td>)}</tr>
+            <tr key={label} className="border-b border-paper-line dark:border-navy-700"><td className="py-1.5">{label}</td>
+              {systems.map((s) => <td key={s} className="px-2 text-right font-mono tabular-nums">{fmt(get(res[s]))}</td>)}</tr>
           ))}</tbody>
         </table>
       </div>
       {res.dataset && (
-        <p className="mt-3 text-xs text-slate-600 dark:text-slate-300">
-          Training data: {res.dataset.unique_rows} rows ({res.dataset.by_source._emscad_partial + (res.dataset.by_source.emscad_v2_adapted || 0)} real EMSCAD postings
-          transformed with Adaption Adaptive Data, the rest generated with Invent-a-Dataset) · languages: {Object.entries(res.dataset.languages).map(([k, v]) => `${k} ${v}`).join(", ")}
-          · {res.dataset.adaption_credits_used} Adaption credits · trained with AutoScientist.
+        <p className="muted mt-3 text-xs">
+          Training data: {res.dataset.unique_rows} rows ({res.dataset.by_source._emscad_partial + (res.dataset.by_source.emscad_v2_adapted || 0)} real EMSCAD postings via Adaption Adaptive Data, the rest via Invent-a-Dataset) ·
+          {" "}{Object.entries(res.dataset.languages).map(([k, v]) => `${k} ${v}`).join(", ")} · {res.dataset.adaption_credits_used} Adaption credits · trained with AutoScientist.
+          EMSCAD rows are real; chat and Hinglish test sets are synthetic.
         </p>
       )}
-    </Card>
+    </section>
   );
 }
 
@@ -111,10 +58,51 @@ export default function ScamTrail() {
   const [status, setStatus] = useState(null);
   const [result, setResult] = useState(null);
   const [baseline, setBaseline] = useState(null);
-  const [timeline, setTimeline] = useState([]);
+  const [flags, setFlags] = useState({});
+  const [progress, setProgress] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [ocr, setOcr] = useState("");
+  const [editing, setEditing] = useState(true);
+  const lines = useMemo(() => parseChat(text), [text]);
+  const moneyLine = useMemo(() => lines.findIndex((l) => /(fee|charge|deposit|pay|bhej|UPI|Aadhaar|PAN|OTP|₹|Rs\.?\s?\d|rupe|शुल्क|रुपये)/i.test(l.body)) + 1, [lines]);
+
+  useEffect(() => { api.scamtrailStatus().then(setStatus).catch(() => setStatus({ available: false })); }, []);
+
+  function reset(nextText, nextType) {
+    if (nextText != null) setText(nextText);
+    if (nextType) setType(nextType);
+    setResult(null); setBaseline(null); setFlags({}); setError(""); setEditing(true);
+  }
+
+  async function runBaseline() {
+    try { setBaseline(await api.analyze({ scan_type: "quick", job_text: text, save: false })); } catch { setBaseline(null); }
+  }
+
+  const offlineMsg = "The ScamTrail model server is offline. Start everything with ./start_demo.sh, or use the classic analyzer.";
+
+  async function analyse() {
+    setBusy(true); setError(""); setFlags({}); setResult(null); setProgress("Reading the whole text…");
+    try {
+      const [r] = await Promise.all([api.scamtrail({ artifact_type: type, text }), runBaseline()]);
+      setResult(r); setEditing(false);
+    } catch (e) { setError(e.status === 503 ? offlineMsg : e.message || "Analysis failed"); }
+    setBusy(false); setProgress("");
+  }
+
+  async function replay() {
+    setBusy(true); setError(""); setResult(null); setFlags({}); setEditing(false);
+    runBaseline();
+    try {
+      for (let k = 1; k <= lines.length; k++) {
+        setProgress(`Reading message ${k} of ${lines.length}, without seeing later ones…`);
+        const r = await api.scamtrail({ artifact_type: "chat", text, upto_turn: k });
+        setFlags((f) => ({ ...f, [k]: r.verdict }));
+        setResult(r);
+      }
+    } catch (e) { setError(e.status === 503 ? offlineMsg : e.message || "Replay failed"); setEditing(true); }
+    setBusy(false); setProgress("");
+  }
 
   async function onImage(e) {
     const file = e.target.files?.[0];
@@ -123,153 +111,149 @@ export default function ScamTrail() {
     if (!file.type.startsWith("image/") || file.size > 8 * 1024 * 1024) { setError("Please choose an image under 8 MB."); return; }
     setError(""); setOcr("Reading text from the screenshot (English + Hindi)…");
     try {
-      const { createWorker } = await import("tesseract.js"); // lazy: only loaded when used
+      const { createWorker } = await import("tesseract.js"); // loaded only when used
       const worker = await createWorker(["eng", "hin"]);
       const { data } = await worker.recognize(file);
       await worker.terminate();
       const t = (data.text || "").replace(/\n{3,}/g, "\n\n").trim();
       if (!t) { setOcr(""); setError("No readable text found in the image."); return; }
-      setText(t); setType("chat"); setResult(null); setTimeline([]); setBaseline(null);
-      setOcr("Text extracted. Check it, add [Recruiter]: / [Candidate]: labels if helpful, then analyse.");
+      reset(t, "chat");
+      setOcr("Text extracted. Check it (add [Recruiter]: / [Candidate]: labels if helpful), then analyse.");
     } catch { setOcr(""); setError("Could not read the image. Paste the text instead."); }
   }
-  const lines = useMemo(() => text.split("\n").filter((l) => l.trim()), [text]);
 
-  useEffect(() => { api.scamtrailStatus().then(setStatus).catch(() => setStatus({ available: false })); }, []);
-
-  async function runBaseline() {
-    try {
-      const b = await api.analyze({ scan_type: "quick", job_text: text, save: false });
-      setBaseline(b);
-    } catch { setBaseline(null); }
-  }
-
-  async function analyse() {
-    setBusy(true); setError(""); setTimeline([]); setResult(null);
-    try {
-      const [r] = await Promise.all([api.scamtrail({ artifact_type: type, text }), runBaseline()]);
-      setResult(r);
-    } catch (e) { setError(e.message || "Analysis failed"); }
-    setBusy(false);
-  }
-
-  async function replay() {
-    setBusy(true); setError(""); setResult(null); setTimeline([]);
-    runBaseline();
-    try {
-      for (let k = 1; k <= lines.length; k++) {
-        const r = await api.scamtrail({ artifact_type: "chat", text, upto_turn: k });
-        setTimeline((t) => [...t, { k, r }]);
-        if (k === lines.length) setResult(r);
-      }
-    } catch (e) { setError(e.message || "Replay failed"); }
-    setBusy(false);
-  }
-
-  const firstWarning = timeline.find(({ r }) => ["likely_scam", "suspicious"].includes(r.verdict));
-  const firstMoney = result && result.stage && lines.findIndex((l) => /(fee|charge|deposit|pay|bhej|UPI|Aadhaar|PAN|OTP|rupe|Rs|₹)/i.test(l));
-  const V = result ? VERDICT[result.verdict] : null;
+  const firstWarn = Object.entries(flags).map(([k, v]) => [Number(k), v]).sort((a, b) => a[0] - b[0])
+    .find(([, v]) => v === "suspicious" || v === "likely_scam");
 
   return (
     <div className="space-y-6">
-      <PageHeader title="ScamTrail: early-warning analysis"
-        subtitle="Our own model, trained with Adaption, reads a job post or a recruiter chat (English, Hinglish, Hindi), quotes the exact lines that give a scam away and warns you before the money request." />
-      <Card>
-        <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
-          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${status?.available ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>
-            <Radar className="h-3.5 w-3.5" /> {status?.available ? `Model online: ${status.label}` : "Model server offline (start intel/serve.sh)"}
-          </span>
-          {EXAMPLES.map((ex) => (
-            <button key={ex.name} className="btn-ghost py-1 text-xs" onClick={() => { setType(ex.type); setText(ex.text); setResult(null); setTimeline([]); setBaseline(null); }}>{ex.name}</button>
-          ))}
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow">Early-warning analysis</p>
+          <h1 className="mt-1 text-3xl font-bold">Check a job post or recruiter chat</h1>
+          <p className="muted mt-1 max-w-2xl text-sm">Our own model, trained with Adaption, reads English, Hinglish and Hindi, quotes the exact lines that give a scam away, and shows how far the conversation has gone.</p>
         </div>
-        <label className="mb-1 block text-sm font-medium" htmlFor="st-type">What are you checking?</label>
-        <select id="st-type" className="input mb-3 w-full sm:w-64" value={type} onChange={(e) => setType(e.target.value)}>
-          <option value="job_post">Job / internship posting</option><option value="chat">Recruiter chat (one message per line)</option>
-          <option value="offer_letter">Offer letter</option><option value="email">Email</option><option value="sms">SMS</option>
-        </select>
-        <label className="mb-1 block text-sm font-medium" htmlFor="st-text">Paste the text</label>
-        <textarea id="st-text" className="input min-h-[160px] w-full font-mono text-sm" value={text} onChange={(e) => setText(e.target.value)} />
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button className="btn-primary" disabled={busy || text.trim().length < 10} onClick={analyse}>{busy ? <Spinner /> : <ShieldAlert className="h-4 w-4" />} Analyse</button>
-          <label className="btn-ghost cursor-pointer">
-            <ImageUp className="h-4 w-4" /> Screenshot
-            <input type="file" accept="image/*" className="sr-only" onChange={onImage} aria-label="Upload a screenshot to extract text" />
-          </label>
-          {type === "chat" && lines.length > 1 && (
-            <button className="btn-ghost" disabled={busy} onClick={replay}><PlayCircle className="h-4 w-4" /> Replay message by message</button>
-          )}
-        </div>
-        {ocr && <p className="mt-3 text-sm text-slate-600 dark:text-slate-300" aria-live="polite">{ocr}</p>}
-        {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
-        <p className="mt-3 text-xs text-slate-500">Runs on our own model on this server. Text is not sent to third-party AI services; stored history is redacted.</p>
-      </Card>
+        <span className={`inline-flex items-center gap-1.5 rounded-sm px-2 py-1 font-mono text-[11px] ${status?.available ? "bg-safe/10 text-safe" : "bg-trail/15 text-trail-deep"}`}>
+          <Radar className="h-3.5 w-3.5" /> {status == null ? "checking model…" : status.available ? status.label : "model offline"}
+        </span>
+      </header>
 
-      {timeline.length > 0 && (
-        <Card>
-          <h2 className="mb-2 font-semibold">Early warning replay</h2>
-          <ol className="space-y-2">
-            {lines.map((l, i) => {
-              const step = timeline.find((t) => t.k === i + 1);
-              const v = step && VERDICT[step.r.verdict];
-              return (
-                <li key={i} className="flex items-start gap-3 text-sm">
-                  <span className={`mt-0.5 w-36 shrink-0 rounded px-2 py-0.5 text-center text-xs ${v ? v.cls : "bg-slate-100 dark:bg-slate-800"}`}>{v ? v.label : "…"}</span>
-                  <span className="font-mono">{l}</span>
-                </li>
-              );
-            })}
-          </ol>
-          {firstWarning && (
-            <p className="mt-3 text-sm font-medium">
-              First warning after message {firstWarning.k}
-              {firstMoney > 0 && firstWarning.k <= firstMoney ? `, before the money/ID request in message ${firstMoney + 1}.` : "."}
-            </p>
-          )}
-        </Card>
-      )}
-
-      {result?.status === "ok" && V && (
-        <div className="grid gap-6 lg:grid-cols-3">
-          <Card className="lg:col-span-2 space-y-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold ${V.cls}`}><V.icon className="h-4 w-4" />{V.label}</span>
-              {result.risk_score != null && <span className="text-sm">Risk {result.risk_score}/100</span>}
-              <span className="text-xs text-slate-500">Language: {result.language} · {result.latency_s}s</span>
-            </div>
-            <StageBar stage={result.stage} />
-            {result.next_step_warning && <p className="rounded bg-violet-50 p-3 text-sm dark:bg-violet-950/40"><strong>What usually comes next:</strong> {result.next_step_warning}</p>}
-            <div>
-              <h3 className="mb-1 text-sm font-semibold">Evidence (exact quotes from your text)</h3>
-              <p className="whitespace-pre-wrap rounded border p-3 font-mono text-sm dark:border-slate-700">{highlight(text, result.tactics)}</p>
-              <ul className="mt-2 flex flex-wrap gap-2">
-                {result.tactics.map((t, i) => <li key={i} className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-900 dark:bg-red-900/50 dark:text-red-100">{TACTIC_LABEL[t.tactic] || t.tactic}</li>)}
-              </ul>
-              {result.evidence_dropped_ungrounded > 0 && <p className="mt-1 text-xs text-slate-500">{result.evidence_dropped_ungrounded} model claim(s) hidden because the quote was not found in your text.</p>}
-            </div>
-            <p className="text-sm">{result.explanation}</p>
-            <dl className="grid gap-2 rounded border p-3 text-xs dark:border-slate-700 sm:grid-cols-3">
-              <div><dt className="font-semibold text-red-700 dark:text-red-300">Verified in your text</dt><dd>Highlighted quotes; each one is checked to appear word-for-word.</dd></div>
-              <div><dt className="font-semibold text-violet-700 dark:text-violet-300">Model judgement</dt><dd>Verdict, stage, risk and explanation: an estimate, not proof.</dd></div>
-              <div><dt className="font-semibold text-slate-700 dark:text-slate-300">Not verified</dt><dd>Company names, emails and domains are not checked against registries. Verify them yourself.</dd></div>
-            </dl>
-            <p className="rounded bg-emerald-50 p-3 text-sm dark:bg-emerald-950/40"><strong>Safe next step:</strong> {result.next_safe_action}</p>
-            {result.rule_floor?.applied && <p className="text-xs text-amber-700">Safety rule raised this to “Suspicious”: {result.rule_floor.rules.map((r) => r.name).join(", ")}.</p>}
-          </Card>
-          <Card>
-            <h3 className="mb-2 font-semibold">Compared with the original ScamShield</h3>
-            {baseline ? (
-              <div className="space-y-1 text-sm">
-                <p>Keyword rules + TF-IDF model: <strong>{baseline.risk_level}</strong> ({baseline.risk_score}/100)</p>
-                <p className="text-xs text-slate-500">Rules fired: {baseline.detected_indicators.map((i) => i.rule_id).join(", ") || "none"}</p>
+      <div className="grid gap-6 xl:grid-cols-[1.15fr_1fr]">
+        <section className="glass flex flex-col" aria-label="Text to check">
+          <div className="flex flex-wrap items-center gap-2 border-b border-paper-line px-4 py-3 dark:border-navy-700">
+            <span className="eyebrow mr-1">Try</span>
+            {EXAMPLES.map((ex) => (
+              <button key={ex.name} className="rounded-sm border border-ink/15 px-2 py-1 text-xs hover:border-ink/40 dark:border-white/15" onClick={() => reset(ex.text, ex.type)} disabled={busy}>{ex.name}</button>
+            ))}
+          </div>
+          <div className="flex-1 p-4">
+            {editing ? (
+              <>
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                  <label htmlFor="st-type" className="sr-only">What are you checking?</label>
+                  <select id="st-type" className="input !w-auto" value={type} onChange={(e) => setType(e.target.value)}>
+                    {TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  </select>
+                  <label className="btn-ghost cursor-pointer">
+                    <ImageUp className="h-4 w-4" /> Screenshot
+                    <input type="file" accept="image/*" className="sr-only" onChange={onImage} aria-label="Upload a screenshot to extract text" />
+                  </label>
+                </div>
+                <label htmlFor="st-text" className="sr-only">Paste the text</label>
+                <textarea id="st-text" className="input min-h-[260px] font-mono text-[13px] leading-6" value={text}
+                  onChange={(e) => reset(e.target.value)}
+                  placeholder={"Paste a job post, or a chat with one message per line:\n[Recruiter]: ...\n[Candidate]: ..."} />
+              </>
+            ) : (
+              <div>
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="eyebrow">{type === "chat" ? "Conversation" : "Text"} · underlined = quoted evidence</span>
+                  <button className="btn-ghost !px-2.5 !py-1.5 text-xs" onClick={() => setEditing(true)} disabled={busy}><PencilLine className="h-3.5 w-3.5" /> Edit</button>
+                </div>
+                <ChatView text={text} tactics={result?.tactics || []} flags={flags} />
               </div>
-            ) : <p className="text-sm text-slate-500">Baseline not available.</p>}
-            <p className="mt-4 text-xs text-slate-500">Estimates, not proof. Always verify the employer independently. Report fraud at cybercrime.gov.in or call 1930.</p>
-          </Card>
-        </div>
-      )}
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2 border-t border-paper-line px-4 py-3 dark:border-navy-700">
+            <button className="btn-primary" disabled={busy || text.trim().length < 10} onClick={analyse}>{busy && !Object.keys(flags).length ? <Spinner /> : <ScanSearch className="h-4 w-4" />} Analyse</button>
+            {lines.length > 1 && lines.some((l) => l.who) && (
+              <button className="btn-ghost" disabled={busy} onClick={replay}><PlayCircle className="h-4 w-4" /> Replay message by message</button>
+            )}
+            {progress && <span className="font-mono text-xs text-ink/60 dark:text-white/60" aria-live="polite">{progress}</span>}
+          </div>
+          {(ocr || error) && (
+            <div className="px-4 pb-3">
+              {ocr && <p className="text-sm text-ink/70 dark:text-white/70" aria-live="polite">{ocr}</p>}
+              {error && <p role="alert" className="text-sm text-alarm">{error}</p>}
+            </div>
+          )}
+        </section>
+
+        <section className="glass self-start xl:sticky xl:top-20" aria-label="Assessment" aria-live="polite">
+          {!result && !busy && (
+            <div className="p-6">
+              <p className="eyebrow">Assessment</p>
+              <p className="mt-3 text-sm text-ink/70 dark:text-white/65">Paste something and press <strong>Analyse</strong>. For chats, <strong>Replay</strong> shows the verdict after each message, so you can see whether the warning comes before the money request.</p>
+              <div className="mt-5 opacity-60"><StageTrail stage={null} /></div>
+            </div>
+          )}
+          {busy && !result && (
+            <div className="space-y-4 p-6" aria-busy="true">
+              <div className="skeleton h-7 w-40" /><div className="skeleton h-3 w-full" /><div className="skeleton h-16 w-full" /><div className="skeleton h-24 w-full" />
+            </div>
+          )}
+          {result?.status === "model_output_invalid" && <p className="p-6 text-sm">The model could not produce a valid analysis for this text. Try the classic analyzer.</p>}
+          {result?.status === "ok" && (
+            <div className="divide-y divide-paper-line dark:divide-navy-700">
+              <div className="space-y-4 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <VerdictBadge verdict={result.verdict} size="lg" />
+                  <span className="font-mono text-[11px] text-ink/50 dark:text-white/50">{result.language} · {result.latency_s}s</span>
+                </div>
+                <RiskMeter score={result.risk_score} />
+                <StageTrail stage={result.stage} />
+                {firstWarn && (
+                  <p className="rounded-sm border-l-4 border-trail bg-trail/10 px-3 py-2 text-sm">
+                    First warning after message <strong>{firstWarn[0]}</strong>
+                    {moneyLine > 0 && firstWarn[0] < moneyLine ? <>, <strong>before</strong> the money/ID request in message {moneyLine}.</> : "."}
+                  </p>
+                )}
+              </div>
+              {result.tactics.length > 0 && (
+                <div className="p-5">
+                  <p className="eyebrow">Red flags · quoted from your text</p>
+                  <ul className="mt-2 space-y-2">
+                    {result.tactics.map((t, i) => (
+                      <li key={i} className="text-sm"><span className="font-semibold">{TACTIC_LABEL[t.tactic] || t.tactic}</span>
+                        <span className="mt-0.5 block font-mono text-[12.5px] text-alarm">&ldquo;{t.evidence}&rdquo;</span></li>
+                    ))}
+                  </ul>
+                  {result.evidence_dropped_ungrounded > 0 && <p className="muted mt-2 text-xs">{result.evidence_dropped_ungrounded} model claim(s) hidden: the quote was not found in your text.</p>}
+                </div>
+              )}
+              <div className="space-y-3 p-5 text-sm">
+                <p>{result.explanation}</p>
+                {result.next_step_warning && <p className="text-ink/75 dark:text-white/70"><span className="font-semibold">What usually comes next: </span>{result.next_step_warning}</p>}
+                <p className="rounded-sm border-l-4 border-safe bg-safe/[0.08] px-3 py-2"><span className="font-semibold">Safe next step: </span>{result.next_safe_action}</p>
+                {result.rule_floor?.applied && <p className="text-xs text-trail-deep">A safety rule raised this to at least &ldquo;Suspicious&rdquo;: {result.rule_floor.rules.map((r) => r.name).join(", ")}.</p>}
+              </div>
+              <dl className="grid gap-3 p-5 text-xs sm:grid-cols-3">
+                <div><dt className="font-semibold text-alarm">Verified in your text</dt><dd className="muted mt-0.5">Quotes are checked to appear word for word.</dd></div>
+                <div><dt className="font-semibold">Model judgement</dt><dd className="muted mt-0.5">Verdict, stage and risk are estimates, not proof.</dd></div>
+                <div><dt className="font-semibold text-ink/60 dark:text-white/60">Not verified</dt><dd className="muted mt-0.5">Company names and domains aren't checked against registries.</dd></div>
+              </dl>
+              <div className="p-5 text-sm">
+                <p className="eyebrow">Original ScamShield on the same text</p>
+                {baseline ? <p className="mt-1">Keyword rules + TF-IDF: <strong>{baseline.risk_level}</strong> ({baseline.risk_score}/100) · rules fired: {baseline.detected_indicators.map((i) => i.rule_id).join(", ") || "none"}</p>
+                  : <p className="muted mt-1">Not available.</p>}
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+
       <ResultsPanel />
-      {result?.status === "model_output_invalid" && <Card><p className="text-sm">The model could not produce a valid analysis for this text. Try the original Job Analyzer.</p></Card>}
+      <p className="muted text-xs">Runs on our own model on this server; text is not sent to third-party AI services. In the public demo nothing you paste is stored. If you already paid, call 1930 or report at cybercrime.gov.in.</p>
     </div>
   );
 }

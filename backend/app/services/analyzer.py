@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from functools import lru_cache
 
@@ -203,7 +204,8 @@ def run_analysis(req: AnalyzeRequest) -> AnalysisResult:
 
 def analyze_posting(req: AnalyzeRequest, db: Session | None = None, scan_type: str | None = None) -> AnalysisResult:
     result = run_analysis(req)
-    if db is not None and req.save:
+    # Public demo: never persist visitors' text (pages stay read-only over local data).
+    if db is not None and req.save and os.getenv("PUBLIC_DEMO") != "1":
         from app.database import crud
 
         record = crud.create_analysis(db, req, result, scan_type=scan_type or req.scan_type)

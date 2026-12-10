@@ -65,13 +65,14 @@ async def limit_body_size(request: Request, call_next):
 
 
 PUBLIC_DEMO = os.getenv("PUBLIC_DEMO") == "1"
-_PUBLIC_BLOCKED = ("/api/history", "/api/demo/load", "/api/feedback/summary", "/api/dashboard", "/api/analytics")
+_PUBLIC_BLOCKED_WRITES = ("/api/demo/load",)  # visitors' analyses are never stored (analyzer.analyze_posting)
 
 
 @app.middleware("http")
 async def public_demo_guard(request: Request, call_next):
-    """When exposed publicly (PUBLIC_DEMO=1), block endpoints that have no auth and expose or delete stored data."""
-    if PUBLIC_DEMO and (request.method == "DELETE" or request.url.path.startswith(_PUBLIC_BLOCKED)):
+    """Public demo (PUBLIC_DEMO=1): no deletes, no bulk demo writes; analyses are not persisted, so read-only pages
+    only ever show data created locally by the operator."""
+    if PUBLIC_DEMO and (request.method == "DELETE" or request.url.path.startswith(_PUBLIC_BLOCKED_WRITES)):
         return JSONResponse(status_code=status.HTTP_403_FORBIDDEN, content={"detail": "Disabled in the public demo"})
     return await call_next(request)
 

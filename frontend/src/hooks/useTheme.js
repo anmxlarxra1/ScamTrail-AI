@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 
-const KEY = "scamshield-theme";
+const KEY = "scamtrail-theme";
 
 function readTheme() {
   try {
-    return localStorage.getItem(KEY) || "dark";
+    return localStorage.getItem(KEY) || "light";
   } catch {
-    return "dark";
+    return "light";
   }
 }
 

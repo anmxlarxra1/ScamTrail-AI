@@ -3,40 +3,40 @@
 @tailwind utilities;
 
 @layer base {
-  html { @apply bg-slate-50 text-slate-800 antialiased; }
-  html.dark { @apply bg-navy-950 text-slate-200; color-scheme: dark; }
+  html { @apply bg-paper text-ink antialiased; }
+  html.dark { @apply bg-navy-950 text-[#e8e4da]; color-scheme: dark; }
   body { @apply min-h-screen font-sans; }
   h1, h2, h3, h4 { @apply font-display tracking-tight; }
-  ::selection { background: rgba(139, 92, 246, .35); }
+  ::selection { background: rgba(232, 163, 23, .35); }
+  :focus-visible { outline: 2px solid #e8a317; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 }
 
 @layer components {
-  .app-bg {
-    background-image:
-      radial-gradient(1000px 500px at 85% -10%, rgba(139, 92, 246, .14), transparent 60%),
-      radial-gradient(800px 400px at -10% 30%, rgba(59, 130, 246, .10), transparent 60%);
-  }
+  .app-bg { }
+  /* flat, ruled panels: no blur, no glow */
   .glass {
-    @apply rounded-2xl border border-slate-200 bg-white/80 shadow-sm backdrop-blur-xl
-           dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none;
+    @apply rounded-md border border-paper-line bg-[#fbfaf6] dark:border-navy-700 dark:bg-navy-900;
   }
-  .glass-hover { @apply transition hover:border-brand-purple/40 hover:shadow-glow; }
+  .glass-hover { @apply transition hover:border-ink/40 dark:hover:border-trail/50; }
+  .eyebrow { @apply font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-ink/60 dark:text-[#e8e4da]/60; }
+  .rule { @apply border-t border-paper-line dark:border-navy-700; }
+  .ink-panel { @apply bg-navy-900 text-[#e8e4da]; }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold
            transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-purple/60
            disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-gradient-to-r from-brand-purple to-brand-blue text-white shadow-lg shadow-indigo-500/25
-           hover:brightness-110;
+    @apply btn bg-ink text-paper hover:bg-ink-soft dark:bg-trail dark:text-ink dark:hover:bg-trail-deep;
   }
   .btn-ghost {
-    @apply btn border border-slate-200 bg-white text-slate-700 hover:bg-slate-100
-           dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10;
+    @apply btn border border-ink/20 bg-transparent text-ink hover:border-ink/50 hover:bg-ink/[0.04]
+           dark:border-white/15 dark:text-[#e8e4da] dark:hover:bg-white/5;
   }
   .btn-danger { @apply btn bg-rose-500/10 text-rose-500 hover:bg-rose-500/20; }
   .input {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800
+    @apply w-full rounded-md border border-paper-line bg-white px-3.5 py-2.5 text-sm text-ink
            placeholder:text-slate-400 transition focus:border-brand-purple focus:outline-none focus:ring-2
            focus:ring-brand-purple/20 dark:border-white/10 dark:bg-navy-900/60 dark:text-slate-100
            dark:placeholder:text-slate-500;
@@ -53,10 +53,10 @@
     background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .08), transparent);
     animation: shimmer 1.4s infinite;
   }
-  .gradient-text { @apply bg-gradient-to-r from-brand-violet via-brand-blue to-brand-cyan bg-clip-text text-transparent; }
+  .gradient-text { @apply text-trail-deep dark:text-trail; }
   .grid-pattern {
-    background-image: linear-gradient(rgba(148, 163, 184, .07) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(148, 163, 184, .07) 1px, transparent 1px);
+    background-image: linear-gradient(rgba(18, 21, 27, .05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(18, 21, 27, .05) 1px, transparent 1px);
     background-size: 44px 44px;
   }
   .prose-chat p { @apply mb-2 last:mb-0; }
