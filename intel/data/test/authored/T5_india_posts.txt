@@ -1,0 +1,78 @@
+# T5: India-context job / internship POSTINGS (PS01 core). origin = synthetic_authored (NOT Adaption).
+=== t5-001 | job_post | en | likely_scam | advert | advance_fee | -
+tactics: unrealistic_pay, fee_or_deposit, no_real_selection
+evidence: Rs 60,000 per month for freshers || Registration fee Rs 1,200 || No interview
+Job title: Back Office Executive (Work from Home)
+Company: Bright Future Services
+Salary: Rs 60,000 per month for freshers, 2 hours daily.
+Eligibility: 10th/12th pass. No interview, direct joining.
+Registration fee Rs 1,200 (refundable after 6 months). Apply on WhatsApp only.
+=== t5-002 | job_post | en | likely_scam | advert | fake_internship_certificate | -
+tactics: certificate_for_money, vague_role, fee_or_deposit
+evidence: Internship certificate + LOR guaranteed || Program fee: Rs 2,499 || learn at your own pace
+Virtual Internship - Python / Web Dev / Data Science
+Internship certificate + LOR guaranteed for all participants.
+Duration: 1 month, learn at your own pace with recorded videos.
+Program fee: Rs 2,499. Limited seats!
+=== t5-003 | job_post | en | likely_scam | advert | brand_impersonation | -
+tactics: unverifiable_identity, unrealistic_pay, no_real_selection
+evidence: Google India Hiring Team || 18 LPA for any graduate || selection on the spot
+Google India Hiring Team - Mass Recruitment 2026
+Role: Associate (any graduate), 18 LPA for any graduate.
+Selection on the spot through a 10 minute phone call. Send your CV to googleindiajobs2026@yahoo.com
+=== t5-004 | job_post | en | likely_scam | advert | data_harvesting | -
+tactics: identity_data_request, unverifiable_identity
+evidence: scanned copies of Aadhaar, PAN and bank passbook || apply via the form
+Urgent requirement: Data Entry Operators (Remote)
+To apply, upload scanned copies of Aadhaar, PAN and bank passbook along with your CV.
+Apply via the form: bit.ly/xxxx. Company details will be shared after selection.
+=== t5-005 | job_post | en | suspicious | advert | none | -
+tactics: vague_role, unverifiable_identity
+evidence: company name confidential || multiple roles
+Hiring now! Multiple roles across departments, company name confidential.
+Salary as per industry. Freshers and experienced can apply. Send CV to the number below on WhatsApp.
+=== t5-006 | job_post | en | likely_legit | advert | none | -
+tactics:
+evidence:
+Job title: Graduate Engineer Trainee - Electrical
+Location: Vadodara plant
+CTC: 4.5 LPA. Selection: online aptitude test, technical interview, HR interview and medical.
+Apply only through the careers page of our website. We never charge candidates any fee and never ask for payment for interviews or offers.
+=== t5-007 | job_post | en | likely_legit | advert | none | -
+tactics:
+evidence:
+Internship: Marketing Intern (unpaid, 2 months, remote)
+Responsibilities: social media calendar, weekly competitor research report, assisting with two campaigns. Mentor: Marketing Manager.
+Stipend: none; certificate and letter of recommendation provided on completion based on performance. No fee is charged.
+Apply with a short writing sample.
+=== t5-008 | job_post | en | likely_legit | advert | none | -
+tactics:
+evidence:
+Senior Backend Engineer (Go), Bengaluru - 35-50 LPA
+Requirements: 6+ years building distributed systems, Kubernetes, PostgreSQL.
+Process: recruiter call, 2 coding rounds, system design, hiring manager round.
+=== t5-009 | job_post | en | likely_legit | advert | none | -
+tactics:
+evidence:
+Delivery Partner - flexible hours, earn per delivery (typical 15,000-25,000 per month depending on hours and city).
+Requirements: two-wheeler, valid licence, smartphone. Onboarding through the official app; no joining fee.
+=== t5-010 | job_post | hinglish | likely_scam | advert | advance_fee | -
+tactics: unrealistic_pay, fee_or_deposit, no_real_selection
+evidence: 50,000 tak kamaye || ID card charge 750 || bina interview
+Ladies aur students ke liye ghar baithe packing ka kaam. Mahine ke 50,000 tak kamaye. Bina interview joining. ID card charge 750 dena hoga.
+=== t5-011 | job_post | hinglish | likely_legit | advert | none | -
+tactics:
+evidence:
+Showroom ke liye sales executive chahiye, Indore. Salary 14-16 hazaar + incentive. Walk-in interview Mon-Sat 11 se 4 baje, showroom par. Koi charge nahi.
+=== t5-012 | job_post | en | suspicious | advert | none | -
+tactics: unrealistic_pay
+evidence: earn 1-2 lakh per month as a fresher
+Business Development Associate - commission based. Earn 1-2 lakh per month as a fresher if you close enough deals. Training provided. Interview at our Andheri office.
+=== t5-013 | job_post | en | likely_scam | advert | overseas_visa | -
+tactics: unrealistic_pay, fee_or_deposit, no_real_selection
+evidence: Poland work visa || 2.8 lakh per month || processing fee 1.5 lakh || no IELTS, no interview
+Poland work visa - factory workers needed. Salary 2.8 lakh per month, no IELTS, no interview. Processing fee 1.5 lakh payable in advance. Visa in 30 days guaranteed.
+=== t5-014 | job_post | en | likely_legit | advert | none | -
+tactics:
+evidence:
+Government recruitment notification: Junior Assistant posts. Apply online only on the official recruitment portal. Application fee Rs 500 (Rs 250 for reserved categories) payable only through the portal's payment gateway. Selection by written exam and document verification.

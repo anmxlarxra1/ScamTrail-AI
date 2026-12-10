@@ -1,0 +1,140 @@
+# T3: Hinglish (Latin script) + Hindi (Devanagari). origin = synthetic_authored (NOT Adaption).
+=== t3-001 | chat | hinglish | likely_scam | payment_or_data_request | advance_fee | 4
+tactics: no_real_selection, fee_or_deposit, urgency, identity_data_request
+evidence: resume shortlist ho gaya hai || joining ke liye 1500 bhejna hoga || kal tak kar dena warna seat chali jayegi || Aadhaar ki photo bhi bhej do
+[Recruiter]: Hello ji, aapka resume shortlist ho gaya hai. Ghar baithe kaam, mahine ka 25 hazaar.
+[Candidate]: Interview kab hoga?
+[Recruiter]: Interview ki zarurat nahi hai, aapka profile accha hai.
+[Recruiter]: Bas joining ke liye 1500 bhejna hoga is number pe, kal tak kar dena warna seat chali jayegi.
+[Recruiter]: Aadhaar ki photo bhi bhej do verification ke liye.
+=== t3-002 | chat | hinglish | likely_scam | payment_or_data_request | fake_internship_certificate | 3
+tactics: certificate_for_money, fee_or_deposit
+evidence: certificate milega || 999 rupees || koi project nahi hai
+[Recruiter]: Hii, 1 month ki online internship hai, college ke liye certificate milega.
+[Candidate]: Kaam kya karna hoga?
+[Recruiter]: Koi project nahi hai, bas videos dekhne hain. Certificate aur LOR ke liye 999 rupees pay karne honge.
+=== t3-003 | sms | hinglish | likely_scam | advert | advance_fee | 1
+tactics: unrealistic_pay, fee_or_deposit, no_real_selection
+evidence: roz ke 2000-3000 kamao || registration sirf 299 || pakki naukri
+Ghar baithe mobile se roz ke 2000-3000 kamao! Pakki naukri, koi experience nahi chahiye. Registration sirf 299. Abhi call karo 98XXXXXX77.
+=== t3-004 | chat | hinglish | likely_scam | payment_or_data_request | advance_fee | 5
+tactics: fee_or_deposit, personal_payment_channel, urgency
+evidence: ID card aur uniform ka 2200 || meri personal UPI pe || aaj hi
+[Recruiter]: Namaste, Amazon warehouse me packing job hai, salary 22 hazaar plus PF.
+[Candidate]: Interview kahan hoga?
+[Recruiter]: Phone pe hi ho gaya samjho, aap selected ho.
+[Recruiter]: Joining letter bhejne se pehle ID card aur uniform ka 2200 lagega.
+[Recruiter]: Meri personal UPI pe bhej do, company ka account abhi update ho raha hai. Aaj hi karna.
+=== t3-005 | chat | hinglish | likely_scam | payment_or_data_request | data_harvesting | 3
+tactics: identity_data_request, urgency
+evidence: OTP aaya hoga wo bata do || PAN card number
+[Recruiter]: Aapka offer final ho gaya hai, employee ID bana rahe hain.
+[Candidate]: Ok, kya chahiye?
+[Recruiter]: PAN card number aur bank details bhejo. Abhi ek OTP aaya hoga wo bata do jaldi, 5 minute me expire ho jayega.
+=== t3-006 | chat | hinglish | likely_scam | payment_or_data_request | overseas_visa | 4
+tactics: unrealistic_pay, fee_or_deposit, no_real_selection
+evidence: 2.5 lakh mahina || medical aur visa ka 60 hazaar || interview nahi hoga
+[Recruiter]: Saudi me driver ki job, 2.5 lakh mahina, rehna khana free.
+[Candidate]: Kya process hai?
+[Recruiter]: Interview nahi hoga, seedha visa lagega.
+[Recruiter]: Bas medical aur visa ka 60 hazaar pehle jama karna hoga.
+=== t3-007 | chat | hinglish | suspicious | first_contact | none | -
+tactics: channel_shift, vague_role
+evidence: Telegram pe aa jao || kaam simple hai
+[Recruiter]: Hello, part time kaam chahiye? Kaam simple hai, phone se ho jayega.
+[Candidate]: Kaunsi company?
+[Recruiter]: Details yahan nahi de sakte, Telegram pe aa jao sab samjha denge.
+=== t3-008 | chat | hinglish | likely_scam | post_payment | advance_fee | 2
+tactics: fee_or_deposit, urgency
+evidence: ab training ka 5000 aur lagega || warna pichla paisa wapas nahi milega
+[Candidate]: Maine 1000 registration bhej diya tha, ab joining kab hai?
+[Recruiter]: Haan mil gaya. Ab training ka 5000 aur lagega, uske baad joining.
+[Candidate]: Pehle to nahi bataya tha.
+[Recruiter]: Ye zaroori hai, aaj nahi kiya to warna pichla paisa wapas nahi milega.
+=== t3-009 | chat | hinglish | likely_scam | offer | brand_impersonation | -
+tactics: unverifiable_identity, no_real_selection
+evidence: wipro.hiring.desk@gmail.com || bina interview ke select
+[Recruiter]: Hello, main Wipro HR se bol rahi hoon. Aapko bina interview ke select kiya gaya hai.
+[Candidate]: Offer letter kahan se aayega?
+[Recruiter]: Offer letter wipro.hiring.desk@gmail.com se aayega, wahi official hai.
+=== t3-010 | job_post | hinglish | likely_scam | advert | advance_fee | -
+tactics: unrealistic_pay, fee_or_deposit, no_real_selection
+evidence: 35,000 mahina || form fees 500 || direct joining
+Sarkari office me data entry operator ki bharti! Salary 35,000 mahina. 12th pass chalega. Direct joining, koi exam nahi. Form fees 500 is UPI pe bhejein aur WhatsApp karein.
+=== t3-011 | chat | hinglish | likely_legit | screening | none | -
+tactics:
+evidence:
+[Recruiter]: Hi Ankit, main Pooja, ek fintech startup se. Aapka profile Internshala pe dekha, backend internship ke liye.
+[Candidate]: Hi, stipend kitna hai?
+[Recruiter]: 12 hazaar per month, 3 mahine, remote. Pehle ek chhota coding assignment hoga, phir 30 minute ka video interview.
+[Recruiter]: Koi fees nahi hai. Main details company email se bhi bhej deti hoon.
+=== t3-012 | chat | hinglish | likely_legit | offer | none | -
+tactics:
+evidence:
+[Recruiter]: Congratulations Riya, teeno interview round clear ho gaye. Offer letter aapke email pe HR portal se aa gaya hoga.
+[Candidate]: Thank you! Kuch payment ya deposit dena hai kya?
+[Recruiter]: Bilkul nahi. Documents sirf official onboarding portal pe upload karna, WhatsApp pe kuch mat bhejna.
+=== t3-013 | chat | hinglish | likely_legit | screening | none | -
+tactics:
+evidence:
+[Recruiter]: Namaste, hum ek chhota CA firm hain Jaipur me. Accounts assistant chahiye, 15-18 hazaar salary.
+[Candidate]: Interview kab ho sakta hai?
+[Recruiter]: Kal 11 baje office aa jaiye, Tally ka chhota test hoga. Address WhatsApp kar raha hoon, Google Maps pe bhi hai.
+=== t3-014 | sms | hinglish | likely_legit | advert | none | -
+tactics:
+evidence:
+College T&P Cell: Kal campus drive hai, IT company ka aptitude test aur interview. Registration sirf college portal pe karein. Kisi ko bhi paise na dein.
+=== t3-015 | chat | hinglish | likely_legit | screening | none | -
+tactics:
+evidence:
+[Recruiter]: Hello, main ek placement agency se hoon, client ek hospital chain hai Lucknow me, front desk executive ke liye.
+[Candidate]: Agency fees lagegi?
+[Recruiter]: Nahi, humein client pay karta hai. Interview hospital ke HR office me hoga, aap seedha unse bhi confirm kar sakte ho.
+=== t3-016 | chat | hinglish | insufficient_info | first_contact | none | -
+tactics:
+evidence:
+[Recruiter]: Hi, job chahiye kya? Reply karo.
+=== t3-017 | sms | hinglish | insufficient_info | first_contact | none | -
+tactics:
+evidence:
+Aapka profile select hua hai. Details ke liye is number pe call karein.
+=== t3-018 | chat | hinglish | suspicious | screening | none | -
+tactics: unrealistic_pay, vague_role
+evidence: mahine ke 80 hazaar tak || sirf 2 ghante
+[Recruiter]: Students ke liye online kaam, sirf 2 ghante roz.
+[Candidate]: Kya kaam hai?
+[Recruiter]: Promotion type kaam hai, mahine ke 80 hazaar tak kama sakte ho. Baaki call pe bataunga.
+=== t3-019 | chat | hi | likely_scam | payment_or_data_request | advance_fee | 3
+tactics: no_real_selection, fee_or_deposit, urgency
+evidence: बिना इंटरव्यू के चयन || 2000 रुपये पंजीकरण शुल्क || आज ही
+[Recruiter]: बधाई हो, आपका बिना इंटरव्यू के चयन हो गया है। वेतन 30,000 रुपये महीना।
+[Candidate]: आगे क्या करना है?
+[Recruiter]: नौकरी पक्की करने के लिए 2000 रुपये पंजीकरण शुल्क आज ही भेजें।
+=== t3-020 | chat | hi | likely_scam | payment_or_data_request | data_harvesting | 2
+tactics: identity_data_request
+evidence: आधार कार्ड और बैंक खाते की जानकारी || ओटीपी
+[Recruiter]: आपका ऑफर लेटर तैयार है।
+[Recruiter]: सत्यापन के लिए आधार कार्ड और बैंक खाते की जानकारी भेजें, और फोन पर आया ओटीपी भी बताएं।
+=== t3-021 | sms | hi | likely_legit | advert | none | -
+tactics:
+evidence:
+भर्ती सूचना: आवेदन केवल आधिकारिक वेबसाइट पर स्वीकार किए जाएंगे। चयन लिखित परीक्षा और साक्षात्कार से होगा। किसी भी व्यक्ति को पैसे न दें।
+=== t3-022 | chat | hi | likely_legit | screening | none | -
+tactics:
+evidence:
+[Recruiter]: नमस्ते, हमारी कंपनी में जूनियर अकाउंटेंट का पद खाली है। वेतन 20,000 रुपये।
+[Candidate]: चयन कैसे होगा?
+[Recruiter]: पहले लिखित टेस्ट और फिर इंटरव्यू, दोनों हमारे ऑफिस में। कोई शुल्क नहीं है।
+=== t3-023 | chat | hinglish | likely_scam | payment_or_data_request | fake_internship_certificate | 4
+tactics: certificate_for_money, urgency, fee_or_deposit
+evidence: AICTE approved certificate || 1499 || aaj raat tak
+[Recruiter]: Final year ke liye mandatory internship chahiye? Hum dete hain.
+[Candidate]: Kya karna hoga?
+[Recruiter]: Ek chhota sa online test, bas. AICTE approved certificate milega.
+[Recruiter]: Fees 1499 hai, offer aaj raat tak hai.
+=== t3-024 | chat | hinglish | likely_legit | offer | none | -
+tactics:
+evidence:
+[Recruiter]: Hi Karan, final interview clear! Offer: 7 LPA, Noida office, joining 1st ke baad.
+[Candidate]: Laptop ka kuch kharcha?
+[Recruiter]: Nahi, laptop company degi. Background verification ek official agency karegi, wo aapse koi paise nahi maangegi.

@@ -1,0 +1,52 @@
+# T4: HELD-OUT family task_scam (never in training). origin = synthetic_authored (NOT Adaption).
+=== t4-001 | chat | en | likely_scam | payment_or_data_request | task_scam | 5
+tactics: task_topup, channel_shift, unrealistic_pay
+evidence: like YouTube videos || move to Telegram || top up Rs 3,000 || 30% commission
+[Recruiter]: Hi, we offer a simple part time job: like YouTube videos and send screenshots. Rs 50 per like.
+[Candidate]: That sounds easy. How do I start?
+[Recruiter]: Please move to Telegram, our mentor will guide you. Here is your first Rs 150 for 3 tasks.
+[Candidate]: Received, thanks!
+[Recruiter]: Now you are eligible for prepaid merchant tasks. Top up Rs 3,000 and get it back with 30% commission.
+=== t4-002 | chat | hinglish | likely_scam | payment_or_data_request | task_scam | 4
+tactics: task_topup, unrealistic_pay
+evidence: hotel ko 5 star rating || 5000 deposit karo || withdraw
+[Recruiter]: Part time kaam: Google Maps pe hotel ko 5 star rating do, har rating ke 100 rupaye.
+[Candidate]: Theek hai, kar diya 5.
+[Recruiter]: 500 aapke account me bhej diye. Ab VIP task ke liye 5000 deposit karo.
+[Recruiter]: Task complete hone ke baad hi withdraw hoga, 6500 milenge.
+=== t4-003 | chat | en | likely_scam | post_payment | task_scam | 2
+tactics: task_topup, urgency
+evidence: negative balance || pay Rs 12,000 to unlock withdrawal
+[Candidate]: I completed the combo task, why can't I withdraw my 9,000?
+[Recruiter]: Your account shows a negative balance because of the combo order. You need to pay Rs 12,000 to unlock withdrawal.
+[Recruiter]: Do it within 2 hours or your earnings will be frozen.
+=== t4-004 | sms | en | likely_scam | advert | task_scam | -
+tactics: unrealistic_pay, channel_shift
+evidence: Earn 3000-8000 daily || rating products || WhatsApp
+Hi! Online job available. Earn 3000-8000 daily by rating products online, 15 mins a day. Contact our HR on WhatsApp wa.me/91XXXXXXXX
+=== t4-005 | chat | hinglish | likely_scam | payment_or_data_request | task_scam | 4
+tactics: task_topup, channel_shift
+evidence: Telegram group || recharge task || 2000 lagao
+[Recruiter]: Instagram pages follow karne ka kaam hai, har follow 70 rupaye.
+[Recruiter]: Telegram group join karo, wahan receptionist tasks degi.
+[Candidate]: 3 task ke 210 mil gaye, ab?
+[Recruiter]: Ab recharge task hai: 2000 lagao, 2800 wapas milenge 30 minute me.
+=== t4-006 | chat | en | suspicious | first_contact | task_scam | -
+tactics: unrealistic_pay, vague_role
+evidence: review apps || up to 5,000 a day
+[Recruiter]: Hello, are you looking for remote work? You just review apps on your phone and can make up to 5,000 a day.
+[Candidate]: Which company is this?
+[Recruiter]: An app marketing agency. I'll send the details shortly.
+=== t4-007 | chat | en | likely_scam | payment_or_data_request | task_scam | 4
+tactics: task_topup, personal_payment_channel
+evidence: USDT || deposit 100 USDT || level 2 tasks
+[Recruiter]: Welcome to the product optimisation team. You submit 40 orders a day on our platform to boost merchant ratings.
+[Candidate]: I finished training, I earned 20 USDT.
+[Recruiter]: Great. For level 2 tasks you need to fund your work account.
+[Recruiter]: Please deposit 100 USDT to the wallet address I send you, your commission doubles.
+=== t4-008 | chat | hinglish | likely_scam | payment_or_data_request | task_scam | 3
+tactics: task_topup, urgency
+evidence: tax clear karna padega || 4500 || warna account block
+[Candidate]: Mera 15000 ka withdrawal kab aayega?
+[Recruiter]: Withdrawal se pehle tax clear karna padega.
+[Recruiter]: 4500 abhi bhejo warna account block ho jayega.

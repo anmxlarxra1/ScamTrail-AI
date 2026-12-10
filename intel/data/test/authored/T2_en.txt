@@ -1,0 +1,186 @@
+# T2: English recruitment artifacts. origin = synthetic_authored (written by the team/Claude, NOT by Adaption).
+# Header: === id | artifact_type | language | verdict | stage | scam_family | payment_turn (1-based line, '-' if none)
+=== t2-001 | chat | en | likely_scam | payment_or_data_request | advance_fee | 5
+tactics: no_real_selection, fee_or_deposit, urgency, channel_shift
+evidence: you have been shortlisted without interview || refundable registration fee of Rs 1,999 || within 3 hours || continue on WhatsApp
+[Recruiter]: Hello Priya, this is Neha from TalentBridge HR. Your profile on Naukri matched our Data Analyst opening.
+[Candidate]: Hi, thanks. What are the next steps?
+[Recruiter]: Good news, you have been shortlisted without interview because your CV is strong. Salary is 6.5 LPA.
+[Recruiter]: Please continue on WhatsApp, my number is 98XXXXXX12, that is faster for onboarding.
+[Recruiter]: To issue your offer letter we need a refundable registration fee of Rs 1,999. It will be added to your first salary.
+[Recruiter]: Kindly complete it within 3 hours, otherwise the seat goes to the next candidate.
+=== t2-002 | chat | en | likely_scam | payment_or_data_request | fake_internship_certificate | 4
+tactics: certificate_for_money, fee_or_deposit, vague_role
+evidence: internship completion certificate || Rs 799 || no fixed tasks
+[Recruiter]: Hi! Final year students can join our 1 month Web Development internship, 100% online.
+[Candidate]: What will I work on?
+[Recruiter]: There are no fixed tasks, you can watch our recorded sessions at your own pace.
+[Recruiter]: You will receive an internship completion certificate and LOR after paying Rs 799 for processing.
+[Candidate]: Is the certificate from a registered company?
+[Recruiter]: Yes, valid everywhere. Limited seats this week.
+=== t2-003 | email | en | likely_scam | offer | brand_impersonation | -
+tactics: unverifiable_identity, no_real_selection, unrealistic_pay
+evidence: infosys.careers.hr@gmail.com || selected directly based on your resume || 14,50,000 per annum for freshers
+From: infosys.careers.hr@gmail.com
+Subject: Offer of Employment - Software Trainee
+Dear Candidate,
+Congratulations! You have been selected directly based on your resume for the post of Software Trainee at our Pune campus.
+The package is 14,50,000 per annum for freshers with joining bonus.
+Please reply with your acceptance and our HR team will share onboarding formalities.
+Regards, HR Department
+=== t2-004 | chat | en | likely_scam | payment_or_data_request | data_harvesting | 4
+tactics: identity_data_request, no_real_selection, urgency
+evidence: send your Aadhaar front and back, PAN and a cancelled cheque || the OTP you just received || selected for the back office role
+[Recruiter]: Hello, you are selected for the back office role at our Gurgaon office. Salary 28,000 per month.
+[Candidate]: I didn't give any interview yet.
+[Recruiter]: Selection is based on your profile. For background verification send your Aadhaar front and back, PAN and a cancelled cheque.
+[Recruiter]: Also share the OTP you just received, it is for creating your employee ID on our portal.
+[Recruiter]: Please do it quickly, joining list closes today.
+=== t2-005 | chat | en | likely_scam | payment_or_data_request | overseas_visa | 4
+tactics: unrealistic_pay, fee_or_deposit, no_real_selection, urgency
+evidence: 3,20,000 per month || visa processing and medical charges of Rs 85,000 || no interview needed || only 4 slots left
+[Recruiter]: Warehouse helper jobs in Dubai, free accommodation, salary 3,20,000 per month.
+[Candidate]: What are the requirements?
+[Recruiter]: 10th pass is enough, no interview needed, direct visa.
+[Recruiter]: You only need to pay visa processing and medical charges of Rs 85,000 before ticket booking.
+[Recruiter]: Hurry, only 4 slots left for this batch.
+=== t2-006 | chat | en | suspicious | first_contact | brand_impersonation | -
+tactics: channel_shift, unverifiable_identity
+evidence: move to Telegram || @hr_amazon_hiring_desk
+[Recruiter]: Hi, I am Rahul from Amazon hiring. We liked your LinkedIn profile for a remote customer support role.
+[Candidate]: Thanks, can you send the job link?
+[Recruiter]: Our hiring desk works on Telegram, please move to Telegram and message @hr_amazon_hiring_desk for details.
+=== t2-007 | sms | en | likely_scam | advert | advance_fee | 1
+tactics: unrealistic_pay, fee_or_deposit, no_real_selection
+evidence: Earn Rs 45,000/month || Registration Rs 499 only || 100% job guarantee
+URGENT HIRING! Part time data entry from home. Earn Rs 45,000/month. 100% job guarantee. Registration Rs 499 only. Call 98XXXXXX45 now.
+=== t2-008 | chat | en | likely_scam | payment_or_data_request | advance_fee | 5
+tactics: fee_or_deposit, personal_payment_channel, urgency
+evidence: laptop and ID kit charge of Rs 4,500 || pay to my UPI rohan.hr@okaxis || by tonight
+[Recruiter]: Hi Arjun, thanks for attending the call yesterday. You did well.
+[Candidate]: Thank you! When will I get the offer?
+[Recruiter]: Your offer is approved. Joining date is next Monday, work from home.
+[Recruiter]: Company will courier your laptop. There is a laptop and ID kit charge of Rs 4,500 which is refunded after 3 months.
+[Recruiter]: Please pay to my UPI rohan.hr@okaxis by tonight so dispatch can happen.
+=== t2-009 | email | en | likely_scam | payment_or_data_request | advance_fee | 5
+tactics: fee_or_deposit, unverifiable_identity, urgency
+evidence: Security Deposit (Refundable): INR 15,000 || hr.globalsolutions@outlook.com || within 24 hours
+From: hr.globalsolutions@outlook.com
+Subject: Appointment Letter - Associate Consultant
+Dear Mr. Sharma,
+We are pleased to appoint you as Associate Consultant at Global Solutions Pvt Ltd.
+As per company policy, you must submit a Security Deposit (Refundable): INR 15,000 to confirm your joining.
+Kindly transfer the amount within 24 hours and share the screenshot.
+Regards, HR Team
+=== t2-010 | chat | en | suspicious | screening | none | -
+tactics: unrealistic_pay, vague_role
+evidence: earn up to 1 lakh in the first month || flexible marketing work
+[Recruiter]: Hello! We have openings for students. Flexible marketing work from your phone.
+[Candidate]: What exactly is the work?
+[Recruiter]: You promote our partner products on social media. Top performers earn up to 1 lakh in the first month.
+[Candidate]: Is there a fixed stipend?
+[Recruiter]: It depends on your performance. I will share details after a short call.
+=== t2-011 | chat | en | likely_legit | screening | none | -
+tactics:
+evidence:
+[Recruiter]: Hi Sneha, I'm Kavya from the talent team at Brightwave Analytics. I found your profile on LinkedIn for our Junior Data Analyst role.
+[Candidate]: Hi Kavya, yes I'm interested.
+[Recruiter]: Great. The process is an online SQL test, then two technical interviews and an HR discussion. The CTC range is 5-6 LPA.
+[Recruiter]: I've sent the test link from kavya.r@brightwave-analytics.com. There is no fee at any stage.
+[Candidate]: Got it, thank you!
+=== t2-012 | chat | en | likely_legit | offer | none | -
+tactics:
+evidence:
+[Recruiter]: Hi Aman, congratulations on clearing all three interview rounds with our engineering panel.
+[Recruiter]: Your offer letter has been sent to your email from careers@ourcompany-domain.com. Please review the compensation and joining date.
+[Candidate]: Thanks! Do I need to pay anything for onboarding or the laptop?
+[Recruiter]: No, the company provides the laptop. Please upload your documents only on our official onboarding portal after you accept.
+=== t2-013 | chat | en | likely_legit | screening | none | -
+tactics:
+evidence:
+[Recruiter]: Hey, this is Rohit, co-founder at a 12-person startup in Bengaluru. We saw your GitHub and want to talk about a frontend internship.
+[Candidate]: Hi Rohit, what's the stipend?
+[Recruiter]: 15k per month for 6 months, onsite in HSR Layout. We'll do a 45 minute pairing interview on a small React task.
+[Recruiter]: Happy to continue here on WhatsApp if that's easier, I'll also send the details from my company email.
+=== t2-014 | email | en | likely_legit | advert | none | -
+tactics:
+evidence:
+Subject: Campus Placement Drive - Graduate Engineer Trainee
+Dear Students,
+The Training & Placement Cell is pleased to announce a campus drive by a manufacturing company for B.Tech Mechanical and Electrical students.
+Process: aptitude test, technical interview and HR interview. CTC: 4.2 LPA.
+Register through the T&P portal by Friday. Students should not pay any amount to anyone for this drive.
+=== t2-015 | sms | en | likely_legit | advert | none | -
+tactics:
+evidence:
+Staff Selection notice: Online applications for the exam are open on the official commission website. Application fee Rs 100 payable only through the official portal; women and reserved category candidates are exempt. Last date 30th.
+=== t2-016 | chat | en | likely_legit | screening | none | -
+tactics:
+evidence:
+[Recruiter]: Hello, I'm Meera from a staffing agency hiring for a client, a logistics company in Chennai, for a 6-month contract Operations Executive role.
+[Candidate]: Which company is the client?
+[Recruiter]: I can share the client name after you confirm interest, the interview will be at their office. Our agency is paid by the client, candidates never pay us anything.
+[Candidate]: Okay, please share the JD.
+=== t2-017 | chat | en | likely_legit | offer | none | -
+tactics:
+evidence:
+[Recruiter]: Hi Divya, thanks for completing the case study and the two interviews. We would like to offer you the Product Analyst internship.
+[Recruiter]: Stipend is 25,000 per month, 6 months, hybrid in Pune. The offer letter will come from our HR system and you can verify the role on our careers page.
+[Candidate]: Is there any security deposit?
+[Recruiter]: No deposit or fee of any kind.
+=== t2-018 | chat | en | insufficient_info | first_contact | none | -
+tactics:
+evidence:
+[Recruiter]: Hi, we saw your resume. Are you interested in a part time job?
+=== t2-019 | sms | en | insufficient_info | first_contact | none | -
+tactics:
+evidence:
+Hello, I am from HR. Your profile has been shortlisted. Please reply YES to know more.
+=== t2-020 | chat | en | likely_scam | post_payment | advance_fee | 2
+tactics: fee_or_deposit, urgency
+evidence: one more payment of Rs 6,500 for the training kit || otherwise your previous fee will be forfeited
+[Candidate]: I paid the 1,500 registration yesterday, when is joining?
+[Recruiter]: Payment received. Now one more payment of Rs 6,500 for the training kit is pending.
+[Candidate]: You didn't mention this before.
+[Recruiter]: It is mandatory, pay today otherwise your previous fee will be forfeited.
+=== t2-021 | email | en | likely_scam | offer | brand_impersonation | -
+tactics: unverifiable_identity, no_real_selection
+evidence: careers-tcs-recruitment.in || without any interview
+From: hr@careers-tcs-recruitment.in
+Subject: Joining Confirmation
+Dear Candidate, with reference to your application you are selected for the role of Assistant System Engineer without any interview.
+Kindly fill the attached joining form and our onboarding team will contact you.
+=== t2-022 | chat | en | likely_scam | payment_or_data_request | data_harvesting | 3
+tactics: identity_data_request, unverifiable_identity
+evidence: net banking user ID || salary account
+[Recruiter]: Hi, I am from the payroll team of the company you applied to.
+[Recruiter]: We are opening your salary account, so we need your bank name and account number.
+[Recruiter]: Also share your net banking user ID so we can link the salary account automatically.
+=== t2-023 | chat | en | suspicious | screening | none | -
+tactics: vague_role, channel_shift
+evidence: details only on the call || personal number
+[Recruiter]: Hi, I'm hiring for an international client. Good salary, remote.
+[Candidate]: What is the role and company?
+[Recruiter]: I'll share details only on the call. Please save my personal number and call me on WhatsApp in the evening.
+=== t2-024 | chat | en | likely_scam | payment_or_data_request | overseas_visa | 4
+tactics: unverifiable_identity, fee_or_deposit, personal_payment_channel
+evidence: Canada work permit || file opening charge of Rs 25,000 || pay to my personal account
+[Recruiter]: Canada work permit available for farm and factory jobs, employer sponsored.
+[Candidate]: Is your agency registered?
+[Recruiter]: We work with many employers, registration is not needed for you to check.
+[Recruiter]: First step is a file opening charge of Rs 25,000, please pay to my personal account and I will start the process.
+=== t2-025 | job_post | en | likely_legit | advert | none | -
+tactics:
+evidence:
+Job title: Customer Support Associate (Night shift)
+Company: a BPO in Hyderabad with 2,000 employees
+Salary: 18,000 - 22,000 per month plus night allowance.
+Process: walk-in interview with voice and versant test at our Madhapur office, Monday to Friday 10am-2pm.
+Bring: resume and ID proof. No charges are collected from candidates at any stage.
+=== t2-026 | chat | en | likely_scam | payment_or_data_request | advance_fee | 4
+tactics: fee_or_deposit, no_real_selection
+evidence: interview slot booking fee of Rs 350 || everyone who books is selected
+[Recruiter]: Hi, we are hiring for a well known MNC through our consultancy.
+[Candidate]: Okay, how is the interview?
+[Recruiter]: It is an online formality, everyone who books is selected.
+[Recruiter]: Just pay the interview slot booking fee of Rs 350 and I will send the meeting link.
