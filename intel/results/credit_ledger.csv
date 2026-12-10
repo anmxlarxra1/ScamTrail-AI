@@ -10,3 +10,6 @@ timestamp_ist,operation,params,estimated_credits,actual_credits,balance_after,pu
 2026-12-10 15:55,invent RUN,scamtrail-invent-s3_hard_negatives-v1 rows=160 id=bf0f3f22-e01d-4661-8052-4d0023b6234a,16.0,,1438.0,targeted slice s3_hard_negatives,
 2026-12-10 15:55,invent RUN,scamtrail-invent-s4_ambiguous_short-v1 rows=80 id=d30fc533-b645-43b6-a0fb-bf417623b679,8.0,,1422.0,targeted slice s4_ambiguous_short,
 2026-12-10 17:47,upload raw,scamtrail-train-v1.csv as scamtrail-train-v1,0,0,,final training set for AutoScientist,
+2026-12-10 18:32,upload,scamtrail-emscad-train-v2-521,0,0,,v2 real postings (free),
+2026-12-10 18:33,adapt RUN,bd65376b-9b44-456a-b660-5643b2a8b4b6 v2 adapt+localize_IN_hi_0.2,7,,,v2: 521 more real EMSCAD postings,
+2026-12-10 18:33,invent RUN,scamtrail-invent-s5_hinglish_only-v1 rows=300 id=98b4c1a5-b6f7-4aa3-b03d-359c43b53575,30,,1407.0,v2: Hinglish-only slice,

@@ -1,5 +1,5 @@
 """After an approved AutoScientist run succeeds: download best checkpoint, convert, evaluate C, summarise.
-Usage: python scripts/after_training.py <run_id>
+Usage: python scripts/after_training.py <run_id> <label>   (dev-set evaluation only; frozen tests run separately for the selected model)
 - downloads the .tgz (free), extracts ONLY adapter_config.json + *.safetensors (no pickles, no code)
 - converts PEFT -> MLX adapter (models/scamtrail-mlx-adapter)
 - runs system C on the SAME frozen test sets as A and B, then eval/summarise.py
@@ -19,17 +19,17 @@ ROOT = Path(__file__).resolve().parents[1]
 os.environ["ADAPTION_API_KEY"] = dotenv_values(ROOT / ".env")["ADAPTION_API_KEY"]
 from adaption import Adaption  # noqa: E402
 
-run_id = sys.argv[1]
+run_id, label = sys.argv[1], sys.argv[2]  # e.g. <run_id> run1
 c = Adaption()
 info = c.autoscientist.get(run_id).to_dict()
 print(json.dumps({k: v for k, v in info.items() if k in ("status", "model", "best_win_rate", "iterations", "best_iteration")}, default=str))
-(ROOT / "results/autoscientist_run.json").write_text(json.dumps(info, indent=1, default=str))
+(ROOT / f"results/autoscientist_{label}.json").write_text(json.dumps(info, indent=1, default=str))
 
 tgz = ROOT / f"models/autoscientist-{run_id}.tgz"
 if not tgz.exists():
     with c.autoscientist.with_streaming_response.download(run_id) as r:
         r.stream_to_file(tgz)
-peft = ROOT / "models/scamtrail-peft"
+peft = ROOT / f"models/peft-{label}"
 peft.mkdir(parents=True, exist_ok=True)
 with tarfile.open(tgz) as t:
     for m in t.getmembers():
@@ -40,7 +40,8 @@ with tarfile.open(tgz) as t:
 print("extracted:", sorted(p.name for p in peft.iterdir()))
 
 py = str(ROOT / ".venv/bin/python")
-subprocess.run([py, "scripts/peft_to_mlx.py", str(peft), "models/qwen3.5-4b-4bit", "models/scamtrail-mlx-adapter"], cwd=ROOT, check=True)
+subprocess.run([py, "scripts/peft_to_mlx.py", str(peft), "models/qwen3.5-4b-4bit", f"models/adapter-{label}"], cwd=ROOT, check=True)
 subprocess.run([py, "-W", "ignore", "eval/run_llm.py", "--system", "C", "--model", "models/qwen3.5-4b-4bit",
-                "--adapter", "models/scamtrail-mlx-adapter"], cwd=ROOT, check=True)
-subprocess.run([py, "-I", "eval/summarise.py"], cwd=ROOT, check=True)
+                "--adapter", f"models/adapter-{label}", "--data-dir", "data/dev", "--sets", "DEV.jsonl", "emscad_dev_v2.jsonl",
+                "--tag", f"_{label}_dev"], cwd=ROOT, check=True)
+print("DEV-EVAL-DONE", label)

@@ -38,7 +38,7 @@ HARD RULES
   and sophistication (30% obvious, 40% moderate, 30% subtle and professional-looking).
 """
 
-ROWS = {"s1_india_posts": 240, "s2_chats_by_stage": 320, "s3_hard_negatives": 160, "s4_ambiguous_short": 80}  # sum 800 = 80 credits
+ROWS = {"s1_india_posts": 240, "s2_chats_by_stage": 320, "s3_hard_negatives": 160, "s4_ambiguous_short": 80, "s5_hinglish_only": 300}  # v1: s1-s4 (800 rows = 80 credits); v2: s5 (300 rows = 30 credits)
 
 SLICES = {
     "s1_india_posts": ("""SLICE: JOB AND INTERNSHIP POSTINGS (ARTIFACT_TYPE job_post or sms), India.
@@ -72,6 +72,14 @@ official portal; startups and small shops hiring over WhatsApp with clear duties
 internships with mentors and real tasks; high but realistic tech salaries with several interview rounds; staffing agencies that
 name the client and never charge candidates; commission-based sales roles that say so honestly; background verification by an
 agency that charges the EMPLOYER, not the candidate; campus drives through the college T&P cell; remote roles with contracts."""),
+    "s5_hinglish_only": ("""SLICE: HINGLISH ONLY. EVERY artifact MUST be written in Hinglish: Hindi words in LATIN script mixed with English,
+exactly how Indian recruiters and job seekers type on WhatsApp (e.g. "Aapka selection ho gaya hai", "kal tak fees bhej dena",
+"interview kab hai?", "salary kitni milegi"). No Devanagari, no pure English artifacts. language must be "hinglish".
+Mix: 40% job_post/sms, 60% chat. 50% scam, 50% legitimate. Half of the scam chats must END BEFORE any money or document request
+(early warning: selection without interview, unrealistic pay, moving to private WhatsApp, recruiter without company email),
+the rest reach a fee/deposit/UPI/Aadhaar/OTP request. Legitimate ones: real interview rounds, realistic local salaries
+(e.g. 12-25 hazaar for freshers), shop/office walk-ins, startups using WhatsApp honestly, government fees only on official portals.
+Explanations must also be in Hinglish."""),
     "s4_ambiguous_short": ("""SLICE: SHORT OR AMBIGUOUS FIRST MESSAGES (ARTIFACT_TYPE sms or chat with 1-2 lines).
 Languages: 50% en, 50% hinglish. 60% verdict insufficient_info (too little evidence: e.g. 'Hi, are you interested in a part
 time job?'), with next_safe_action asking for specific details to verify (company name, official email, role, interview

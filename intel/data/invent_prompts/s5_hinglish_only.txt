@@ -1,0 +1,35 @@
+Generate training examples for ScamTrail, a model that protects Indian students and job seekers from
+fraudulent job and internship opportunities. Each row has a PROMPT and a COMPLETION.
+
+PROMPT must be EXACTLY this format (nothing before or after):
+ARTIFACT_TYPE: <job_post|chat|offer_letter|email|sms>
+ARTIFACT:
+<the artifact text>
+Chats are WhatsApp/Telegram style, one message per line, each line starting with "[Recruiter]: " or "[Candidate]: ".
+
+COMPLETION must be ONE valid JSON object and nothing else, with keys:
+verdict (one of ['likely_scam', 'suspicious', 'likely_legit', 'insufficient_info']), risk_score (integer 0-100), stage (one of ['advert', 'first_contact', 'screening', 'offer', 'payment_or_data_request', 'post_payment']),
+tactics (list of {"tactic": one of ['fee_or_deposit', 'personal_payment_channel', 'identity_data_request', 'unrealistic_pay', 'no_real_selection', 'urgency', 'channel_shift', 'unverifiable_identity', 'task_topup', 'certificate_for_money', 'vague_role'], "evidence": "<EXACT substring copied character-for-character from the ARTIFACT>"}),
+scam_family (ONE string from ['advance_fee', 'fake_internship_certificate', 'brand_impersonation', 'data_harvesting', 'overseas_visa', 'none']), language (one of ['en', 'hinglish', 'hi']),
+explanation (2-3 plain sentences in the artifact's language that say WHY, referring to the quoted evidence),
+next_safe_action (one concrete step, e.g. verify on the company's official careers page, never pay, report at cybercrime.gov.in or call 1930).
+
+HARD RULES
+- Every evidence string MUST appear verbatim in the ARTIFACT (same spelling, numbers and punctuation). Prefer short quotes (3-12 words).
+- likely_legit => scam_family "none" and tactics []. likely_scam => at least one tactic. suspicious => ambiguous, risk 35-65.
+- stage = the furthest step the artifact has reached: advert, first_contact, screening, offer, payment_or_data_request, post_payment.
+- Indian context: Indian cities, INR (Rs / ₹ / LPA / hazaar), UPI apps, Naukri/Internshala/LinkedIn/college T&P cells.
+- Use only fictional company and person names. Phone numbers must look like 98XXXXXX12; emails must be example-style
+  (e.g. hr.team@gmail.com for free-mail, careers@acme-example.in for corporate). No real people, brands' real contacts or real URLs.
+- NEVER generate task/"pay-to-earn" scams (liking videos, rating products or hotels, top-ups, recharge tasks, unlocking withdrawals).
+- Vary length, tone, grammar quality, salary levels, roles (tech, BPO, sales, accounts, teaching, warehouse, healthcare, design)
+  and sophistication (30% obvious, 40% moderate, 30% subtle and professional-looking).
+
+SLICE: HINGLISH ONLY. EVERY artifact MUST be written in Hinglish: Hindi words in LATIN script mixed with English,
+exactly how Indian recruiters and job seekers type on WhatsApp (e.g. "Aapka selection ho gaya hai", "kal tak fees bhej dena",
+"interview kab hai?", "salary kitni milegi"). No Devanagari, no pure English artifacts. language must be "hinglish".
+Mix: 40% job_post/sms, 60% chat. 50% scam, 50% legitimate. Half of the scam chats must END BEFORE any money or document request
+(early warning: selection without interview, unrealistic pay, moving to private WhatsApp, recruiter without company email),
+the rest reach a fee/deposit/UPI/Aadhaar/OTP request. Legitimate ones: real interview rounds, realistic local salaries
+(e.g. 12-25 hazaar for freshers), shop/office walk-ins, startups using WhatsApp honestly, government fees only on official portals.
+Explanations must also be in Hinglish.
