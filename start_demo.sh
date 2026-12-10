@@ -2,6 +2,7 @@
 # ScamTrail demo: local model server (:8080) + ScamShield backend (:${API_PORT:-8000}) + frontend (:5173).
 #   ./start_demo.sh                 -> uses intel/models/adapter-selected if present, else the untrained base model
 #   API_PORT=8001 ./start_demo.sh   -> if port 8000 is busy
+#   PUBLIC=1 ./start_demo.sh        -> single-origin build for a tunnel (history/delete endpoints disabled)
 set -euo pipefail
 cd "$(dirname "$0")"
 PORT=${API_PORT:-8000}
@@ -15,7 +16,13 @@ if [ "$MODE" = adapter ]; then
 else
   (cd intel && ./serve.sh) & M_PID=$!
 fi
-(cd backend && SCAMTRAIL_MODEL_LABEL="ScamTrail ($MODE)" .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port "$PORT") & B_PID=$!
-(cd frontend && VITE_API_URL="http://localhost:$PORT" npm run dev) & F_PID=$!
+(cd backend && PUBLIC_DEMO=${PUBLIC:-0} SCAMTRAIL_MODEL_LABEL="ScamTrail ($MODE)" .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port "$PORT") & B_PID=$!
+if [ "${PUBLIC:-0}" = 1 ]; then
+  # Single origin for a tunnel: built UI + /api proxy; backend blocks unauthenticated history/delete endpoints.
+  (cd frontend && VITE_API_URL=/ npx vite build >/dev/null && DEMO_PUBLIC=1 DEMO_API_TARGET="http://127.0.0.1:$PORT" npx vite preview --host 127.0.0.1) & F_PID=$!
+  echo "Public mode: expose ONLY port 5173, e.g.  ngrok http 5173   (you start the tunnel yourself)"
+else
+  (cd frontend && VITE_API_URL="http://localhost:$PORT" npm run dev) & F_PID=$!
+fi
 echo "Model: $MODE | API: http://localhost:$PORT | UI: http://localhost:5173/scamtrail"
 wait

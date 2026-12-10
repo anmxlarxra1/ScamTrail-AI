@@ -6,6 +6,7 @@ Docs:                 http://localhost:8000/docs
 from __future__ import annotations
 
 import logging
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, status
@@ -60,6 +61,18 @@ async def limit_body_size(request: Request, call_next):
     if length and length.isdigit() and int(length) > MAX_BODY_BYTES:
         return JSONResponse(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
                             content={"detail": "Request body too large"})
+    return await call_next(request)
+
+
+PUBLIC_DEMO = os.getenv("PUBLIC_DEMO") == "1"
+_PUBLIC_BLOCKED = ("/api/history", "/api/demo/load", "/api/feedback/summary", "/api/dashboard", "/api/analytics")
+
+
+@app.middleware("http")
+async def public_demo_guard(request: Request, call_next):
+    """When exposed publicly (PUBLIC_DEMO=1), block endpoints that have no auth and expose or delete stored data."""
+    if PUBLIC_DEMO and (request.method == "DELETE" or request.url.path.startswith(_PUBLIC_BLOCKED)):
+        return JSONResponse(status_code=status.HTTP_403_FORBIDDEN, content={"detail": "Disabled in the public demo"})
     return await call_next(request)
 
 
