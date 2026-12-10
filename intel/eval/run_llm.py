@@ -57,6 +57,7 @@ def main() -> None:
     ap.add_argument("--sets", nargs="*", default=SETS)
     ap.add_argument("--data-dir", default="data/test", help="data/dev for weakness analysis")
     ap.add_argument("--tag", default="", help="suffix for output file, e.g. _dev")
+    ap.add_argument("--cooldown", type=float, default=0.0, help="seconds to pause between items (thermal relief on fanless Macs)")
     a = ap.parse_args()
     out_path = INTEL / f"results/{a.system}{a.tag}_predictions.jsonl"
     done = set()
@@ -85,6 +86,8 @@ def main() -> None:
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 f.flush()
                 print(r["id"], pred["verdict"], pred["latency_s"], flush=True)
+                if a.cooldown:
+                    time.sleep(a.cooldown)
 
 
 if __name__ == "__main__":

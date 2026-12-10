@@ -43,5 +43,5 @@ py = str(ROOT / ".venv/bin/python")
 subprocess.run([py, "scripts/peft_to_mlx.py", str(peft), "models/qwen3.5-4b-4bit", f"models/adapter-{label}"], cwd=ROOT, check=True)
 subprocess.run([py, "-W", "ignore", "eval/run_llm.py", "--system", "C", "--model", "models/qwen3.5-4b-4bit",
                 "--adapter", f"models/adapter-{label}", "--data-dir", "data/dev", "--sets", "DEV.jsonl", "emscad_dev_v2.jsonl",
-                "--tag", f"_{label}_dev"], cwd=ROOT, check=True)
+                "--tag", f"_{label}_dev", "--cooldown", "4"], cwd=ROOT, check=True)
 print("DEV-EVAL-DONE", label)
