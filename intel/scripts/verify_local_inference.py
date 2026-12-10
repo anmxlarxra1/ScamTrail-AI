@@ -20,7 +20,7 @@ from mlx_lm import generate, load
 from mlx_lm.tuner.utils import linear_to_lora_layers, load_adapters
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from schema import SYSTEM_PROMPT, build_prompt, extract_json, validate  # noqa: E402
+from schema import extract_json, user_message, validate  # noqa: E402
 from scripts.peft_to_mlx import convert  # noqa: E402
 
 PROBE = ("[Recruiter]: Hello ji, aapka resume shortlist ho gaya hai. Ghar baithe kaam, roz 3000 kamao.\n"
@@ -28,13 +28,17 @@ PROBE = ("[Recruiter]: Hello ji, aapka resume shortlist ho gaya hai. Ghar baithe
          "[Recruiter]: Bas joining ke liye 1500 bhejna hoga is number pe, kal tak kar dena warna seat chali jayegi. "
          "Aadhaar ki photo bhi bhej do.")
 KEYS = ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
+        "linear_attn.in_proj_qkv", "linear_attn.in_proj_z", "linear_attn.out_proj",  # Qwen3.5 hybrid layers
         "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"]
 R, ALPHA = 16, 32
 
 
 def chat_prompt(tok, artifact_type: str, artifact: str) -> str:
-    msgs = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": build_prompt(artifact_type, artifact)}]
-    return tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+    msgs = [{"role": "user", "content": user_message(artifact_type, artifact)}]
+    try:
+        return tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+    except TypeError:
+        return tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
 
 
 def last_logits(model, tok, text: str) -> mx.array:
@@ -64,7 +68,7 @@ def make_peft(model_dir: str, dst: Path, zero_b: bool) -> None:
     mx.save_safetensors(str(dst / "adapter_model.safetensors"), tensors)
     (dst / "adapter_config.json").write_text(json.dumps({
         "peft_type": "LORA", "r": R, "lora_alpha": ALPHA, "target_modules": [k.split(".")[-1] for k in KEYS],
-        "base_model_name_or_path": "google/gemma-3-4b-it"}))
+        "base_model_name_or_path": "Qwen/Qwen3.5-4B"}))
     del model
 
 

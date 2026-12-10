@@ -76,8 +76,58 @@ def main() -> None:
         r = d(c.datasets.invent(dataset_prompt=prompt, rows=rows, training_type="instruction_dataset",
                                 domains=["hr"], subdomains=["hr.talent_acquisition"], estimate=True))
         print(json.dumps({k: v for k, v in r.items() if "credit" in k.lower()}, default=str))
+    elif cmd == "balance":
+        print(balance())
+    elif cmd == "adapt-run":  # adapt-run <dataset_id> <variant> --confirm
+        ds, label = sys.argv[2], sys.argv[3]
+        assert "--confirm" in sys.argv, "paid operation: pass --confirm"
+        st = d(c.datasets.get_status(ds))
+        if st.get("status") != "awaiting_input":
+            sys.exit(f"refusing: dataset status is {st.get('status')} (already adapted or running)")
+        guard_budget(5 + 1)
+        before = balance(ds)
+        r = d(c.datasets.adapt(ds, **ADAPT_BASE, **VARIANTS_RUN[label],
+                               job_specification={"idempotency_key": f"scamtrail-adapt-{ds}-{label}"}))
+        print(json.dumps({k: v for k, v in r.items() if k in ("dataset_id", "status", "estimatedCreditsConsumed", "creditsReserved")}, default=str))
+        ledger("adapt RUN", f"{ds} {label}", r.get("estimatedCreditsConsumed", ""), "", before, "real EMSCAD postings -> SFT rows")
+    elif cmd == "invent-run":  # invent-run <slice> <rows> --confirm
+        name, rows = sys.argv[2], int(sys.argv[3])
+        assert "--confirm" in sys.argv, "paid operation: pass --confirm"
+        ds_name = f"scamtrail-invent-{name}-v1"
+        existing = [x for x in d(c.datasets.list()).get("datasets", []) if x.get("name") == ds_name]
+        if existing:
+            sys.exit(f"refusing: {ds_name} already exists ({existing[0].get('dataset_id') or existing[0].get('id')})")
+        guard_budget(rows * 0.1)
+        prompt = (ROOT / "data/invent_prompts" / f"{name}.txt").read_text()
+        r = d(c.datasets.invent(dataset_prompt=prompt, rows=rows, training_type="instruction_dataset", name=ds_name,
+                                domains=["hr"], subdomains=["hr.talent_acquisition"], idempotency_key=f"scamtrail-{ds_name}"))
+        print(json.dumps({k: v for k, v in r.items() if k in ("id", "dataset_id", "status", "estimated_credits", "available_credits")}, default=str))
+        ledger("invent RUN", f"{ds_name} rows={rows}", r.get("estimated_credits", rows * 0.1), "", r.get("available_credits", ""), f"targeted slice {name}")
     else:
         sys.exit(__doc__)
+
+
+APPROVED_CAP = 100.0  # credits approved for the whole dataset-preparation phase
+START_BALANCE = 1500.0
+VARIANTS_RUN = {"adapt+localize_IN_hi_0.2": {"localize": {"pairs": [{"country": "IN", "language": "hi"}], "sample_rate": 0.2}}}
+
+
+_BAL = {}
+
+
+def balance(ds: str = "") -> float:
+    """Free: a 1-row Invent estimate returns the team balance (cached per process to spare the launch rate limit)."""
+    if "v" not in _BAL:
+        r = d(c.datasets.invent(dataset_prompt="balance check", rows=1, training_type="instruction_dataset", estimate=True))
+        _BAL["v"] = float(r["available_credits"])
+    return _BAL["v"]
+
+
+def guard_budget(next_cost: float) -> None:
+    spent = START_BALANCE - balance()
+    if spent + next_cost > APPROVED_CAP:
+        sys.exit(f"refusing: spent {spent} + next {next_cost} would exceed the approved {APPROVED_CAP} credits")
+    print(f"budget ok: spent {spent:.1f}, next ~{next_cost:.1f}, cap {APPROVED_CAP}")
 
 
 if __name__ == "__main__":

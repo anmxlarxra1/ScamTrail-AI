@@ -32,3 +32,7 @@ Scam postings: registration/kit/ID-card/training/verification fees, refundable d
 free-mail recruiter addresses, vague or hidden company identity, overseas visa jobs with processing fees, document/ID harvesting.
 Legitimate postings: concrete duties, realistic pay, clear multi-step selection, official application channel, and many state
 explicitly that no fee is charged. Include legitimate postings with LOW stipends or unpaid internships that have real duties.
+Include many SUBTLE scams that look professional: good grammar, plausible salary, real-sounding company, where the
+only giveaways are e.g. a look-alike or free-mail domain (careers-brandname-hr.in, brandname.jobs@gmail.com) presented as
+official, selection "based on your profile" with no assessment, or a fee hidden in onboarding steps. A domain that merely
+contains a company name is NOT verification; tag it unverifiable_identity.

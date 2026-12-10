@@ -34,3 +34,7 @@ pressure to decide fast, impersonating a known-sounding company with a free-mail
 payment_or_data_request or post_payment (second fee after a first payment, 'refundable' deposits, fees to a personal UPI ID,
 Aadhaar/PAN/bank/OTP requests). Legitimate chats: real interview steps, company email, no fees; some genuine small companies
 use WhatsApp.
+Early-warning labels: when a chat ends at first_contact/screening/offer with selection-without-interview, unrealistic
+pay, a move to private chat or an unverifiable recruiter, use verdict suspicious (one weak sign) or likely_scam (two or more),
+and tag no_real_selection / unverifiable_identity / channel_shift / unrealistic_pay with exact quotes. Use stage screening
+when any (fake or real) assessment/interview is being discussed, first_contact for the opening approach.

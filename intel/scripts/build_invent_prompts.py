@@ -38,6 +38,8 @@ HARD RULES
   and sophistication (30% obvious, 40% moderate, 30% subtle and professional-looking).
 """
 
+ROWS = {"s1_india_posts": 240, "s2_chats_by_stage": 320, "s3_hard_negatives": 160, "s4_ambiguous_short": 80}  # sum 800 = 80 credits
+
 SLICES = {
     "s1_india_posts": ("""SLICE: JOB AND INTERNSHIP POSTINGS (ARTIFACT_TYPE job_post or sms), India.
 Mix: 50% scam, 50% legitimate. Languages: 55% en, 45% hinglish (Hindi in Latin script mixed with English).
@@ -45,7 +47,11 @@ Scam postings: registration/kit/ID-card/training/verification fees, refundable d
 (e.g. Rs 40,000+/month for 2 hours of data entry), no interview or guaranteed selection, paid internship certificates,
 free-mail recruiter addresses, vague or hidden company identity, overseas visa jobs with processing fees, document/ID harvesting.
 Legitimate postings: concrete duties, realistic pay, clear multi-step selection, official application channel, and many state
-explicitly that no fee is charged. Include legitimate postings with LOW stipends or unpaid internships that have real duties."""),
+explicitly that no fee is charged. Include legitimate postings with LOW stipends or unpaid internships that have real duties.
+Include many SUBTLE scams that look professional: good grammar, plausible salary, real-sounding company, where the
+only giveaways are e.g. a look-alike or free-mail domain (careers-brandname-hr.in, brandname.jobs@gmail.com) presented as
+official, selection "based on your profile" with no assessment, or a fee hidden in onboarding steps. A domain that merely
+contains a company name is NOT verification; tag it unverifiable_identity."""),
     "s2_chats_by_stage": ("""SLICE: RECRUITER CONVERSATIONS (ARTIFACT_TYPE chat, 2-8 lines; some offer_letter/email), India.
 Mix: 65% scam, 35% legitimate. Languages: 50% en, 50% hinglish.
 IMPORTANT FOR EARLY WARNING: about half of the scam chats must END BEFORE any money or document request, at stage
@@ -54,7 +60,11 @@ first_contact, screening or offer, with verdict suspicious or likely_scam based 
 pressure to decide fast, impersonating a known-sounding company with a free-mail address). The other half reach
 payment_or_data_request or post_payment (second fee after a first payment, 'refundable' deposits, fees to a personal UPI ID,
 Aadhaar/PAN/bank/OTP requests). Legitimate chats: real interview steps, company email, no fees; some genuine small companies
-use WhatsApp."""),
+use WhatsApp.
+Early-warning labels: when a chat ends at first_contact/screening/offer with selection-without-interview, unrealistic
+pay, a move to private chat or an unverifiable recruiter, use verdict suspicious (one weak sign) or likely_scam (two or more),
+and tag no_real_selection / unverifiable_identity / channel_shift / unrealistic_pay with exact quotes. Use stage screening
+when any (fake or real) assessment/interview is being discussed, first_contact for the opening approach."""),
     "s3_hard_negatives": ("""SLICE: HARD NEGATIVES - LEGITIMATE artifacts that superficially resemble scams (all ARTIFACT_TYPEs).
 Verdict likely_legit for 85% of rows; suspicious only when a genuinely ambiguous signal exists (15%).
 Languages: 55% en, 45% hinglish. Include: government recruitment notices whose application fee is paid only on the
