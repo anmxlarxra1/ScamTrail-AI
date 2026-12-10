@@ -2,6 +2,7 @@
 Rules (fixed before any C result was seen):
   1. eligible if: JSON valid >= 95%, grounding >= 95%, EMSCAD-dev FPR <= 10%, authored-DEV F1 >= B's - 0.05
   2. among eligible, highest EMSCAD-dev recall (tie -> higher authored-DEV F1)
+  3. (added after a tie was observed between run1 and run2 on rules 1-2) remaining tie -> lower EMSCAD-dev FPR
 Usage: python eval/select_model.py   -> results/selection.json
 """
 from __future__ import annotations
@@ -49,8 +50,12 @@ def main() -> None:
         ok = s["json_valid"] >= 0.95 and s["grounding"] >= 0.95 and s["emscad"]["fpr"] <= 0.10 and s["authored"]["f1"] >= b_f1 - 0.05
         s["eligible"] = ok
         if ok:
-            ranked.append((s["emscad"]["recall"], s["authored"]["f1"], k))
-    choice = max(ranked)[2] if ranked else None
+            ranked.append((s["emscad"]["recall"], s["authored"]["f1"], -s["emscad"]["fpr"], k))
+    ranked.sort(reverse=True)
+    if len(ranked) > 1 and ranked[0][:3] == ranked[1][:3]:
+        choice = None  # exact tie on every rule: do not pick by name
+    else:
+        choice = ranked[0][3] if ranked else None
     out = {"rules": __doc__.split("Usage")[0].strip(), "candidates": cands, "selected": choice}
     (INTEL / "results/selection.json").write_text(json.dumps(out, indent=1))
     for k, s in cands.items():

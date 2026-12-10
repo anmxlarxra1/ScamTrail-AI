@@ -2,10 +2,10 @@
  "id": "7d7cdba0-bfe9-495e-b23e-31c7d8e75022",
  "dataset_id": "d6aabd3f-03a7-48a0-a824-6407a8ca378a",
  "model": "Qwen/Qwen3.5-4B",
- "status": "running",
+ "status": "succeeded",
  "created_at": "2026-12-10 13:50:36.551000+00:00",
- "completed_at": null,
- "iterations_completed": 2.0,
+ "completed_at": "2026-12-10 15:03:42.157000+00:00",
+ "iterations_completed": 3.0,
  "max_iterations": 3.0,
  "target_win_rate": 0.7,
  "best_win_rate": 0.6595,
@@ -33,6 +33,6 @@
   "completion": "original_completion"
  },
  "warm_start": null,
- "download_available": false,
+ "download_available": true,
  "error": null
 }

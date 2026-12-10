@@ -1,6 +1,6 @@
 # ScamTrail checkpoint (resume here)
 
-Live demo serves C1 (intel/models/adapter-selected -> adapter-run1); provisional dev selection = run1 (EMSCAD-dev recall 0.62 vs B 0.07, FPR 2.7%). Awaiting C2.
+SELECTED on dev: run2 (tie with run1 on recall 0.62 and authored F1; lower FPR 1.8% vs 2.7%; tie-break added post hoc, disclosed). Demo serves adapter-selected -> adapter-run2. Frozen-test eval of C running: intel/results/C_run.log -> then eval/summarise.py.
 Branch `scamtrail` (main = untouched teammate baseline). Deadline: 12 Dec 2026 12:00 IST.
 Secrets: `intel/.env` (gitignored; pre-commit hook blocks keys). Credits: 123 used of 1,500 (balance 1,377). Training is free (AdaptYourWorld voucher).
 

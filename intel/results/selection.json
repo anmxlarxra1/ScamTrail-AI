@@ -1,5 +1,5 @@
 {
- "rules": "Choose the model for the final (frozen-test) evaluation using DEV data only.\nRules (fixed before any C result was seen):\n  1. eligible if: JSON valid >= 95%, grounding >= 95%, EMSCAD-dev FPR <= 10%, authored-DEV F1 >= B's - 0.05\n  2. among eligible, highest EMSCAD-dev recall (tie -> higher authored-DEV F1)",
+ "rules": "Choose the model for the final (frozen-test) evaluation using DEV data only.\nRules (fixed before any C result was seen):\n  1. eligible if: JSON valid >= 95%, grounding >= 95%, EMSCAD-dev FPR <= 10%, authored-DEV F1 >= B's - 0.05\n  2. among eligible, highest EMSCAD-dev recall (tie -> higher authored-DEV F1)\n  3. (added after a tie was observed between run1 and run2 on rules 1-2) remaining tie -> lower EMSCAD-dev FPR",
  "candidates": {
   "B": {
    "emscad": {
@@ -61,7 +61,38 @@
    "json_valid": 1.0,
    "grounding": 0.99,
    "eligible": true
+  },
+  "run2": {
+   "emscad": {
+    "n": 155,
+    "pos": 45,
+    "tp": 28,
+    "fp": 2,
+    "fn": 17,
+    "tn": 108,
+    "precision": 0.9333,
+    "recall": 0.6222,
+    "f1": 0.7467,
+    "fpr": 0.0182,
+    "fnr": 0.3778
+   },
+   "authored": {
+    "n": 16,
+    "pos": 9,
+    "tp": 8,
+    "fp": 0,
+    "fn": 1,
+    "tn": 7,
+    "precision": 1.0,
+    "recall": 0.8889,
+    "f1": 0.9412,
+    "fpr": 0.0,
+    "fnr": 0.1111
+   },
+   "json_valid": 1.0,
+   "grounding": 0.9899,
+   "eligible": true
   }
  },
- "selected": "run1"
+ "selected": "run2"
 }
