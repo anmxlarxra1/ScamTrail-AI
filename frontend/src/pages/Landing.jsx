@@ -56,7 +56,7 @@ export default function Landing() {
               {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </button>
             <Link to="/dashboard" className="btn-ghost hidden sm:inline-flex">Dashboard</Link>
-            <Link to="/analyze" className="btn-primary">Analyze job</Link>
+            <Link to="/scamtrail" className="btn-primary">Try ScamTrail</Link>
           </div>
         </div>
       </header>
@@ -76,10 +76,10 @@ export default function Landing() {
               model trained on real postings with India-specific red-flag detection, and explains every warning in simple English.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/analyze" className="btn-primary px-6 py-3 text-base">
-                <ScanSearch className="h-5 w-5" /> Analyze a job posting <ArrowRight className="h-4 w-4" />
+              <Link to="/scamtrail" className="btn-primary px-6 py-3 text-base">
+                <ScanSearch className="h-5 w-5" /> Check a post or recruiter chat <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link to="/analyze?demo=1" className="btn-ghost px-6 py-3 text-base">Try a demo example</Link>
+              <Link to="/analyze" className="btn-ghost px-6 py-3 text-base">Classic analyzer</Link>
             </div>
             <p className="muted mt-6 flex items-center gap-2 text-xs">
               <ShieldCheck className="h-4 w-4 text-emerald-500" />
