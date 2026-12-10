@@ -73,3 +73,10 @@ def test_model_down_returns_503(api, monkeypatch):
     monkeypatch.setattr(scamtrail, "_call_model", down)
     r = api.post("/api/scamtrail/analyze", json={"artifact_type": "sms", "text": "Hello, job available"})
     assert r.status_code == 503
+
+
+def test_results_endpoint(api):
+    r = api.get("/api/scamtrail/results")
+    assert r.status_code in (200, 404)
+    if r.status_code == 200:
+        assert "A" in r.json()

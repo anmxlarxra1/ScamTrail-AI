@@ -67,6 +67,37 @@ function StageBar({ stage }) {
   );
 }
 
+
+const SYS_LABEL = { A: "Original ScamShield", B: "Qwen3.5-4B (untrained)", C: "ScamTrail (Adaption-trained)" };
+const ROWS = [
+  ["Real job postings (EMSCAD) F1", (r) => r.T1_llm?.f1], ["Real postings recall", (r) => r.T1_llm?.recall],
+  ["Real postings false-positive rate", (r) => r.T1_llm?.fpr], ["Hinglish + Hindi F1", (r) => r.T3?.f1],
+  ["Unseen scam type (task scams) F1", (r) => r.T4?.f1], ["Warned before money request", (r) => r.early_warning?.rate],
+];
+
+function ResultsPanel() {
+  const [res, setRes] = useState(null);
+  useEffect(() => { api.scamtrailResults().then(setRes).catch(() => setRes(null)); }, []);
+  if (!res) return null;
+  const systems = ["A", "B", "C"].filter((s) => res[s]);
+  const fmt = (v) => (v == null ? "–" : `${Math.round(v * 100)}%`);
+  return (
+    <Card>
+      <h2 className="mb-1 font-semibold">Measured results (frozen test sets)</h2>
+      <p className="mb-3 text-xs text-slate-500">Real-world numbers come from EMSCAD postings never seen in training. Other sets are synthetic or third-party; see intel/results/RESULTS.md.</p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead><tr><th className="py-1 text-left">Metric</th>{systems.map((s) => <th key={s} className="px-2 text-right">{SYS_LABEL[s]}</th>)}</tr></thead>
+          <tbody>{ROWS.map(([label, get]) => (
+            <tr key={label} className="border-t dark:border-slate-700"><td className="py-1">{label}</td>
+              {systems.map((s) => <td key={s} className="px-2 text-right font-mono">{fmt(get(res[s]))}</td>)}</tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}
+
 export default function ScamTrail() {
   const [type, setType] = useState("chat");
   const [text, setText] = useState(EXAMPLES[0].text);
@@ -200,6 +231,7 @@ export default function ScamTrail() {
           </Card>
         </div>
       )}
+      <ResultsPanel />
       {result?.status === "model_output_invalid" && <Card><p className="text-sm">The model could not produce a valid analysis for this text. Try the original Job Analyzer.</p></Card>}
     </div>
   );

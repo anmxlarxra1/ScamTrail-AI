@@ -59,6 +59,14 @@ def main() -> None:
         r = d(c.datasets.upload_file(path, name=name))
         print(json.dumps({k: v for k, v in r.items() if k in ("dataset_id", "id", "status", "name", "row_count")}, default=str))
         ledger("upload", f"{Path(path).name} as {name}", 0, 0, "", "dataset for free adapt estimate")
+    elif cmd == "upload-raw":  # free: materialises prompt/completion straight to a trainable dataset (no adaptation)
+        path, name = sys.argv[2], sys.argv[sys.argv.index("--name") + 1]
+        if any(x.get("name") == name for x in d(c.datasets.list()).get("datasets", [])):
+            sys.exit(f"refusing: a dataset named {name} already exists")
+        r = d(c.datasets.upload_file(path, name=name, processing_mode="raw",
+                                     column_mapping={"prompt": "prompt", "completion": "completion"}))
+        print(json.dumps({k: v for k, v in r.items() if k in ("dataset_id", "id", "status", "name")}, default=str))
+        ledger("upload raw", f"{Path(path).name} as {name}", 0, 0, "", "final training set for AutoScientist")
     elif cmd == "status":
         print(json.dumps(d(c.datasets.get_status(sys.argv[2])), default=str)[:800])
     elif cmd == "adapt-estimates":
