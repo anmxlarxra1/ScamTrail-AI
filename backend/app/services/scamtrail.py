@@ -22,7 +22,7 @@ log = logging.getLogger(__name__)
 
 MODEL_URL = os.getenv("SCAMTRAIL_MODEL_URL", "http://127.0.0.1:8080/v1/chat/completions")
 MODEL_NAME = os.getenv("SCAMTRAIL_MODEL_NAME", "default_model")
-MODEL_LABEL = os.getenv("SCAMTRAIL_MODEL_LABEL", "ScamTrail (Qwen3.5-4B + Adaption LoRA)")
+MODEL_LABEL = os.getenv("SCAMTRAIL_MODEL_LABEL", "Qwen3.5-4B (label not set: start via start_demo.sh)")
 TIMEOUT_S = float(os.getenv("SCAMTRAIL_TIMEOUT_S", "90"))
 MAX_TOKENS = 450
 MAX_CHARS = 6000
