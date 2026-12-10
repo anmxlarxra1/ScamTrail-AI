@@ -1,5 +1,7 @@
 # ScamShield AI – Intelligent Job & Internship Fraud Detection System
 
+> **AI BuildFest 2026 submission: see [SUBMISSION.md](SUBMISSION.md) (ScamTrail, our Adaption-trained model built on top of this ScamShield app).**
+
 > **Track 01 – AI for Trust & Security · PS 01: Intelligent Detection of Fraudulent Job & Internship Opportunities**
 >
 > *"Don't Let Fake Opportunities Steal Your Future."*
