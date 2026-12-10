@@ -1,0 +1,62 @@
+{
+  "model_version": "tfidf-lr-emscad-202612100724",
+  "dataset": "fake_job_postings.csv",
+  "is_synthetic": false,
+  "metrics": {
+    "threshold": 0.5,
+    "n_samples": 3492,
+    "accuracy": 0.9877,
+    "precision": 0.9211,
+    "recall": 0.8187,
+    "f1_score": 0.8669,
+    "roc_auc": 0.9894,
+    "pr_auc": 0.928,
+    "confusion_matrix": {
+      "labels": [
+        "genuine",
+        "fraudulent"
+      ],
+      "matrix": [
+        [
+          3309,
+          12
+        ],
+        [
+          31,
+          140
+        ]
+      ],
+      "true_negative": 3309,
+      "false_positive": 12,
+      "false_negative": 31,
+      "true_positive": 140
+    },
+    "classification_report": {
+      "genuine": {
+        "precision": 0.9907185628742515,
+        "recall": 0.996386630532972,
+        "f1-score": 0.9935445128359105,
+        "support": 3321.0
+      },
+      "fraudulent": {
+        "precision": 0.9210526315789473,
+        "recall": 0.8187134502923976,
+        "f1-score": 0.8668730650154799,
+        "support": 171.0
+      },
+      "accuracy": 0.9876861397479955,
+      "macro avg": {
+        "precision": 0.9558855972265994,
+        "recall": 0.9075500404126848,
+        "f1-score": 0.9302087889256951,
+        "support": 3492.0
+      },
+      "weighted avg": {
+        "precision": 0.9873070868572135,
+        "recall": 0.9876861397479955,
+        "f1-score": 0.9873415295663533,
+        "support": 3492.0
+      }
+    }
+  }
+}

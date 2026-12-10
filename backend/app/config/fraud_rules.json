@@ -1,0 +1,233 @@
+{
+  "_comment": "ScamShield AI rule configuration. Edit weights (0-1), severity, patterns or set enabled=false. Restart the backend after editing. Rules with a 'check' use custom Python logic in services/rules_engine.py; their patterns are extra phrase triggers. 'negatable' rules are skipped when the match is preceded by a negation such as 'no', 'never', 'do not'.",
+  "rules": [
+    {
+      "id": "R01", "name": "Registration / application fee requested", "category": "payment",
+      "severity": "CRITICAL", "weight": 0.6, "enabled": true, "negatable": true, "check": "application_fee_field",
+      "description": "Asks candidates to pay a registration, application, processing or joining fee.",
+      "patterns": [
+        "\\b(registration|regn|enrol?ment|application|processing|onboarding|joining|verification|id card|interview|form)\\s+(fee|fees|charge|charges|amount|cost)\\b",
+        "\\bpay\\b[^.\\n]{0,40}\\b(fee|fees|charges?)\\b"
+      ],
+      "explanation": "Legitimate employers generally do not ask candidates to pay registration, application or recruitment fees. Asking for money to apply is one of the strongest warning signs of a job scam.",
+      "recommendation": "Do not pay. Ask the company for this policy in writing from an official email domain, and verify through the company's official careers page."
+    },
+    {
+      "id": "R02", "name": "Security / refundable deposit requested", "category": "payment",
+      "severity": "CRITICAL", "weight": 0.6, "enabled": true, "negatable": true,
+      "description": "Asks for a security deposit, caution money or a 'refundable' amount.",
+      "patterns": [
+        "\\b(security|refundable|caution)\\s+(deposit|amount|money|fee|charges?)\\b",
+        "\\bdeposit\\b[^.\\n]{0,40}\\b(refundable|will be refunded|returned)\\b"
+      ],
+      "explanation": "A 'refundable' security deposit is a common trick: the money is usually never returned. Real employers do not take deposits from new hires.",
+      "recommendation": "Never pay a deposit to get a job. Treat any promise of a refund as a red flag."
+    },
+    {
+      "id": "R03", "name": "Training / course fee requested", "category": "payment",
+      "severity": "HIGH", "weight": 0.5, "enabled": true, "negatable": true,
+      "description": "Requires candidates to pay for training, courses, study material or certification.",
+      "patterns": [
+        "\\b(training|course|certification|study material|material|lms|uniform)\\s+(fee|fees|charges?|cost)\\b",
+        "\\bpay\\b[^.\\n]{0,30}\\bfor\\b[^.\\n]{0,20}\\b(training|course)\\b"
+      ],
+      "explanation": "Employers pay for the training of their own staff. A 'job' that first requires you to buy a course is usually a disguised sales scheme.",
+      "recommendation": "Ask whether training is free for employees. If you must pay to start working, walk away."
+    },
+    {
+      "id": "R04", "name": "Payment required before joining", "category": "payment",
+      "severity": "CRITICAL", "weight": 0.6, "enabled": true, "negatable": true,
+      "description": "Asks for any payment to confirm, secure or reserve a seat, slot or offer.",
+      "patterns": [
+        "\\b(pay|transfer|deposit|send)\\b[^.\\n]{0,50}\\b(before|prior to|to confirm|to secure|to reserve|to block|to book|to activate)\\b[^.\\n]{0,30}\\b(joining|seat|slot|offer|position|internship|job|selection|account|id)\\b",
+        "\\b(confirm|secure|reserve|block|book)\\s+(your|the)\\s+(seat|slot|offer|position|internship|joining)\\b[^.\\n]{0,40}(pay|₹|rs\\.?|inr|fee)",
+        "\\bpay\\s*(₹|rs\\.?|inr)\\s?\\d"
+      ],
+      "explanation": "Being asked to pay money before you join, to 'confirm' or 'secure' a position, is a classic advance-fee job scam pattern.",
+      "recommendation": "Do not transfer money. Genuine offers do not require payment from the candidate."
+    },
+    {
+      "id": "R05", "name": "OTP requested", "category": "identity",
+      "severity": "CRITICAL", "weight": 0.6, "enabled": true, "negatable": true,
+      "description": "Asks the candidate to share an OTP / verification code.",
+      "patterns": [
+        "\\b(share|send|tell|provide|forward|give|enter)\\b[^.\\n]{0,40}\\b(otp|one[- ]time password|verification code)\\b",
+        "\\botp\\b[^.\\n]{0,40}\\b(share|send|forward|whatsapp|to us|with us)\\b"
+      ],
+      "explanation": "An OTP authorises a transaction or login. Anyone who asks for your OTP can take over your bank, UPI or other accounts. No recruiter needs it.",
+      "recommendation": "Never share an OTP with anyone. Block the contact and report it on cybercrime.gov.in or by calling 1930."
+    },
+    {
+      "id": "R06", "name": "Aadhaar / PAN / bank credentials requested", "category": "identity",
+      "severity": "HIGH", "weight": 0.5, "enabled": true, "negatable": true,
+      "description": "Asks for Aadhaar, PAN, bank account details or banking credentials during the application.",
+      "patterns": [
+        "\\b(share|send|submit|provide|upload|whatsapp|mail|email)\\b[^.\\n]{0,50}\\b(aadhaa?r|aadhar|pan card|pan number|pan details|bank (account|details)|account number|ifsc|net ?banking|debit card|credit card)\\b",
+        "\\b(net ?banking|internet banking)\\s+(password|credentials|login|user ?id)\\b",
+        "\\b(atm|upi)\\s*pin\\b",
+        "\\bcvv\\b"
+      ],
+      "explanation": "Identity documents and bank details can be misused for loans, SIM swaps or account takeover. Genuine employers collect KYC only after a verified offer, through official HR systems, and never ask for PINs, passwords or CVV.",
+      "recommendation": "Do not share identity numbers or bank details before you have verified the company and received a formal offer. Never share PINs, passwords or CVV."
+    },
+    {
+      "id": "R07", "name": "Unrealistic salary or earnings claim", "category": "salary",
+      "severity": "HIGH", "weight": 0.4, "enabled": true, "negatable": false, "check": "salary_unrealistic",
+      "description": "Promises pay far above market for the role, or easy daily/weekly earnings.",
+      "patterns": [
+        "\\bunlimited (income|earnings?|earning potential)\\b",
+        "\\bearn\\b[^.\\n]{0,30}\\b(lakhs?|lacs?)\\b[^.\\n]{0,20}\\b(per|a|every|each)\\s+(week|day|month)\\b",
+        "\\b(earn|make)\\b[^.\\n]{0,20}\\bfrom (your )?home\\b[^.\\n]{0,30}\\b(daily|per day|every day)\\b"
+      ],
+      "explanation": "Pay that is far above what similar roles offer, or promises of easy daily income, is used to lure people into scams. If it sounds too good to be true, it usually is.",
+      "recommendation": "Compare the salary with the same role on trusted portals (Naukri, LinkedIn, Glassdoor, AmbitionBox)."
+    },
+    {
+      "id": "R08", "name": "Very high salary for an entry-level role", "category": "salary",
+      "severity": "HIGH", "weight": 0.4, "enabled": true, "negatable": false, "check": "salary_entry_level",
+      "description": "Entry-level, fresher or internship role offering an exceptionally high salary.",
+      "patterns": [],
+      "explanation": "Very high pay for freshers or interns with no experience requirement is unusual. A few top companies do pay this much, but they run rigorous multi-round interviews.",
+      "recommendation": "Check the company's official careers page and employee reviews to confirm the role and pay exist."
+    },
+    {
+      "id": "R09", "name": "Guaranteed job / selection", "category": "selection",
+      "severity": "HIGH", "weight": 0.45, "enabled": true, "negatable": true,
+      "description": "Promises guaranteed selection, placement or joining.",
+      "patterns": [
+        "\\b(guaranteed|guarantee|100%|assured|confirmed|sure[- ]shot)\\s+(job|placement|selection|joining|offer|hiring|internship)s?\\b",
+        "\\b(job|placement|selection|joining|offer)\\s+(is\\s+)?(guaranteed|assured)\\b",
+        "\\beveryone (is|will be|gets) (selected|hired)\\b"
+      ],
+      "explanation": "No genuine employer can guarantee selection before assessing you. Guarantees are typically used to justify a fee.",
+      "recommendation": "Be very cautious with any posting that promises selection. Ask what the actual selection process is."
+    },
+    {
+      "id": "R10", "name": "No interview / instant offer", "category": "selection",
+      "severity": "HIGH", "weight": 0.4, "enabled": true, "negatable": false, "check": "interview_field",
+      "description": "Offers a job with no interview, test or selection process.",
+      "patterns": [
+        "\\bno (interview|interviews|test|selection process|screening)\\b",
+        "\\bwithout (any |an )?(interview|test)\\b",
+        "\\b(direct|instant|on[- ]the[- ]spot|spot) (joining|selection|offer|hiring|offer letter)\\b",
+        "\\boffer letter (without|before) (an |any )?interview\\b"
+      ],
+      "explanation": "Real employers assess candidates before hiring. An offer without an interview often means the goal is to collect money or personal data, not to hire you.",
+      "recommendation": "Ask for a proper interview with identifiable company staff over an official channel."
+    },
+    {
+      "id": "R11", "name": "Urgency / pressure tactics", "category": "pressure",
+      "severity": "MEDIUM", "weight": 0.2, "enabled": true, "negatable": false,
+      "description": "Creates artificial urgency or scarcity to rush a decision.",
+      "patterns": [
+        "\\blimited (seats|slots|vacancies|positions|openings)\\b",
+        "\\bonly \\d+ (seats|slots|positions|vacancies) (left|remaining)\\b",
+        "\\b(within|in) (24|48) hours\\b",
+        "\\b(offer|link) (valid|expires?) (till|until|by|in) (today|tonight|\\d+ hours)\\b",
+        "\\b(hurry|act fast|last chance|don'?t miss|first come,? first serve[d]?)\\b",
+        "\\b(last date|deadline) (is )?today\\b",
+        "\\burgent(ly)? (requirement|hiring|joining)\\b[^.\\n]{0,40}\\b(pay|fee|today|immediately)\\b"
+      ],
+      "explanation": "Scammers rush people so they act before thinking or checking. On its own urgency is weak evidence, since real companies also hire urgently, but combined with other signals it is significant.",
+      "recommendation": "Take your time. A real opportunity will still be there after you verify it."
+    },
+    {
+      "id": "R12", "name": "Recruiter uses a personal email domain", "category": "recruiter_contact",
+      "severity": "MEDIUM", "weight": 0.2, "enabled": true, "negatable": false, "check": "personal_email",
+      "description": "Recruiter email is on a free provider (Gmail, Yahoo, Outlook...).",
+      "patterns": [],
+      "explanation": "Established companies usually recruit from their own domain (name@company.com). A free email address is not proof of fraud, since small businesses and independent recruiters use them, but it is easy to create anonymously.",
+      "recommendation": "Ask for contact from an official company email, or confirm the recruiter on the company's website or LinkedIn page."
+    },
+    {
+      "id": "R13", "name": "WhatsApp / Telegram-only communication", "category": "recruiter_contact",
+      "severity": "MEDIUM", "weight": 0.25, "enabled": true, "negatable": false,
+      "description": "Communication or 'interviews' happen only over WhatsApp or Telegram.",
+      "patterns": [
+        "\\b(whats ?app|telegram)\\b[^.\\n]{0,40}\\b(only|message|msg|ping|contact|dm|text|join|interview|group)\\b",
+        "\\b(contact|message|msg|ping|dm|text|join|interview)\\b[^.\\n]{0,30}\\b(on|via|through|over)\\s+(whats ?app|telegram)\\b"
+      ],
+      "explanation": "Many genuine recruiters use WhatsApp for scheduling, so this is a contextual signal. However, hiring that happens only on messaging apps, with no official email or interview, is common in task and fee scams.",
+      "recommendation": "Ask for an official email and a video interview with identifiable staff. Do not join unknown Telegram 'task' groups."
+    },
+    {
+      "id": "R14", "name": "Vague or missing company information", "category": "company",
+      "severity": "LOW", "weight": 0.15, "enabled": true, "negatable": false, "check": "vague_company",
+      "description": "No identifiable company name or website, or only generic descriptions like 'reputed MNC'.",
+      "patterns": [
+        "\\b(reputed|leading|top|well[- ]known|reputable|big|famous)\\s+(mnc|multinational|company|firm|organisation|organization|brand)\\b"
+      ],
+      "explanation": "Genuine postings say who the employer is. Vague claims such as 'a reputed MNC' make it impossible to verify the job.",
+      "recommendation": "Ask for the exact company name and registered address. Verify it on the MCA portal or LinkedIn."
+    },
+    {
+      "id": "R15", "name": "Unverified or suspicious application link", "category": "url",
+      "severity": "MEDIUM", "weight": 0.3, "enabled": true, "negatable": false, "check": "suspicious_url",
+      "description": "Link shorteners, raw IP addresses, non-HTTPS, free site builders, unusual TLDs or a domain that does not match the company website.",
+      "patterns": [],
+      "explanation": "Shortened or mismatched links hide where they really go, and can lead to phishing pages that steal data or payments.",
+      "recommendation": "Apply only through the company's official careers site or a trusted job portal. Hover over or expand links before clicking."
+    },
+    {
+      "id": "R16", "name": "Work-from-home / task scam pattern", "category": "work_from_home",
+      "severity": "HIGH", "weight": 0.4, "enabled": true, "negatable": false,
+      "description": "Easy online tasks (likes, reviews, data entry, typing) paid per task or per day.",
+      "patterns": [
+        "\\b(like|subscribe|rate|review|follow)\\b[^.\\n]{0,30}\\b(youtube|videos?|hotels?|products?|google maps|instagram)\\b[^.\\n]{0,60}\\b(earn|paid|commission|₹|rs\\.?|income)\\b",
+        "\\b(data entry|typing|copy[- ]paste|form filling|captcha|sms sending|ad posting)\\b[^.\\n]{0,60}\\b(earn|per day|daily|per page|per form|weekly payout)\\b",
+        "\\b(work from home|wfh|from (your )?home|part[- ]time)\\b[^.\\n]{0,80}\\b(earn|income)\\b[^.\\n]{0,40}\\b(per day|daily|per task|per hour|every day|weekly)\\b",
+        "\\b(prepaid|pre-paid|merchant) tasks?\\b",
+        "\\btask[- ]based (income|earning|job)\\b"
+      ],
+      "explanation": "'Earn daily from home by liking videos or doing data entry' is the opening of the most reported scam type in India: small first payouts build trust, then victims are asked to 'invest' in prepaid tasks.",
+      "recommendation": "Do not join task groups or deposit money to unlock tasks. Report such offers at cybercrime.gov.in."
+    },
+    {
+      "id": "R17", "name": "Paid / guaranteed internship certificate", "category": "certificate",
+      "severity": "MEDIUM", "weight": 0.3, "enabled": true, "negatable": true,
+      "description": "Sells internship or experience certificates, or guarantees them regardless of work.",
+      "patterns": [
+        "\\b(internship|experience|completion|training) (certificate|letter)\\b[^.\\n]{0,60}\\b(fee|pay|charges?|₹|rs\\.?|guaranteed|without)\\b",
+        "\\b(buy|get|purchase)\\b[^.\\n]{0,20}\\b(certificate|experience letter)\\b[^.\\n]{0,30}\\b(₹|rs\\.?|fee|pay|for)\\b",
+        "\\bcertificate (is )?(guaranteed|assured)\\b"
+      ],
+      "explanation": "A certificate you pay for, or that is guaranteed without real work, has no value to employers and is a common way to sell fake 'internships' to students.",
+      "recommendation": "Choose internships that involve real work and mentors. Do not pay for certificates."
+    },
+    {
+      "id": "R18", "name": "Must purchase a training kit / product", "category": "payment",
+      "severity": "HIGH", "weight": 0.5, "enabled": true, "negatable": true,
+      "description": "Requires buying a starter kit, product, laptop or software to start the job.",
+      "patterns": [
+        "\\b(buy|purchase|order)\\b[^.\\n]{0,40}\\b(starter kit|training kit|welcome kit|kit|products?|software licen[cs]e)\\b",
+        "\\b(kit|starter pack|welcome kit)\\s+(fee|cost|charges?|for (₹|rs))"
+      ],
+      "explanation": "Requiring new 'employees' to buy kits or products is a hallmark of pyramid schemes and fake jobs. The real business is selling the kit to you.",
+      "recommendation": "Do not buy anything to get a job. Genuine employers provide the equipment needed for the role."
+    },
+    {
+      "id": "R19", "name": "Payment to personal UPI / wallet", "category": "payment",
+      "severity": "CRITICAL", "weight": 0.6, "enabled": true, "negatable": true,
+      "description": "Asks for payment to a personal UPI ID, GPay, PhonePe or Paytm number.",
+      "patterns": [
+        "\\b[\\w.-]{2,}@(okaxis|okhdfcbank|okicici|oksbi|ybl|ibl|axl|paytm|upi|apl|fbl|ptyes|ptsbi|pthdfc|ptaxis|jupiteraxis|freecharge|axisbank|sbi|icici|hdfcbank|kotak|yesbank|indus|federal|barodampay|airtel|jio)\\b",
+        "\\b(pay|send|transfer|deposit)\\b[^.\\n]{0,40}\\b(g ?pay|google pay|phone ?pe|paytm|upi)\\b",
+        "\\b(g ?pay|google pay|phone ?pe|paytm|upi)\\b[^.\\n]{0,15}\\b(number|no\\.?|id)\\b[^.\\n]{0,10}\\d"
+      ],
+      "explanation": "Companies receive money through official business accounts and invoices, not personal UPI IDs or wallet numbers. Payments to personal UPI are very hard to recover.",
+      "recommendation": "Never pay a recruiter on UPI. If you already paid, call 1930 (National Cyber Crime Helpline) immediately."
+    },
+    {
+      "id": "R20", "name": "Sensitive identity information requested", "category": "identity",
+      "severity": "MEDIUM", "weight": 0.3, "enabled": true, "negatable": true,
+      "description": "Asks for passport, date of birth, ID photos, selfies with ID or similar personal data upfront.",
+      "patterns": [
+        "\\b(passport (copy|number|details)|mother'?s maiden name|selfie with|photo of (your )?(id|aadhaa?r|pan))\\b",
+        "\\bscan(ned)? cop(y|ies) of (your )?(id|aadhaa?r|pan|passport|documents?)\\b",
+        "\\b(send|share|submit)\\b[^.\\n]{0,30}\\b(documents?|id proof|kyc)\\b[^.\\n]{0,30}\\b(before|prior to|to apply|for registration)\\b"
+      ],
+      "explanation": "Collecting identity documents before any interview or offer is a sign of identity theft. Documents can be reused to open accounts or take loans in your name.",
+      "recommendation": "Share KYC documents only after a verified offer, through the company's official HR portal or email domain."
+    }
+  ]
+}

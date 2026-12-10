@@ -1,0 +1,27 @@
+{
+  "_comment": "Hybrid risk scoring configuration. See docs/RISK_SCORING.md.",
+  "ml_weight": 0.5,
+  "risk_levels": {"low_max": 29, "medium_max": 59},
+  "category_aggregation": "max",
+  "category_labels": {
+    "payment": "Payment demands",
+    "identity": "Identity / credential requests",
+    "salary": "Salary claims",
+    "selection": "Selection process",
+    "pressure": "Pressure tactics",
+    "recruiter_contact": "Recruiter contact",
+    "company": "Company credibility",
+    "url": "Application links",
+    "work_from_home": "Work-from-home / task scams",
+    "certificate": "Certificates"
+  },
+  "salary": {
+    "usd_to_inr": 85,
+    "unrealistic_monthly_inr": 300000,
+    "easy_money_monthly_inr": 40000,
+    "entry_level_monthly_inr": 150000,
+    "internship_monthly_inr": 80000,
+    "working_days_per_month": 26,
+    "working_hours_per_day": 8
+  }
+}

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+backend/*.db
+backend/*.db-journal
+# Large dataset (download with backend/download_dataset.py)
+backend/data/raw/*.csv
+backend/data/raw/*.part
+# Node
+frontend/node_modules/
+frontend/dist/
+# Secrets
+.env
+frontend/.env
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

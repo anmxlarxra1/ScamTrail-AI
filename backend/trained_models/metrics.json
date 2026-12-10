@@ -1,0 +1,318 @@
+{
+  "model_version": "tfidf-lr-emscad-202612100724",
+  "algorithm": "TF-IDF (word 1-2 grams) + Logistic Regression (class_weight=balanced)",
+  "dataset_name": "EMSCAD (Employment Scam Aegean Dataset)",
+  "dataset_path": "fake_job_postings.csv",
+  "is_synthetic": false,
+  "random_seed": 42,
+  "test_size": 0.2,
+  "train_rows": 13968,
+  "test_rows": 3492,
+  "train_class_counts": {
+    "genuine": 13284,
+    "fraudulent": 684
+  },
+  "test_class_counts": {
+    "genuine": 3321,
+    "fraudulent": 171
+  },
+  "cleaning": {
+    "rows_loaded": 17880,
+    "format": "emscad",
+    "rows_missing_label": 0,
+    "rows_empty_or_too_short": 0,
+    "rows_conflicting_labels_removed": 0,
+    "duplicates_removed": 420,
+    "rows_after_cleaning": 17460,
+    "class_counts": {
+      "genuine": 16605,
+      "fraudulent": 855
+    }
+  },
+  "cross_validation": {
+    "cv_folds": 5,
+    "cv_scoring": "f1",
+    "param_grid": {
+      "clf__C": [
+        1.0,
+        4.0,
+        10.0
+      ]
+    },
+    "best_params": {
+      "clf__C": 10.0
+    },
+    "best_cv_f1": 0.8771,
+    "cv_mean_f1_per_C": {
+      "1.0": 0.8412,
+      "4.0": 0.8652,
+      "10.0": 0.8771
+    }
+  },
+  "vocabulary_size": 60000,
+  "sklearn_version": "1.7.2",
+  "trained_at": "2026-12-10T07:24:41.430218+00:00",
+  "decision_threshold": 0.5,
+  "probability_note": "Trained with class_weight='balanced', so the probability reflects a balanced (50/50) prior rather than the real-world rate of fraud. Treat it as a relative model score, not a calibrated chance that the posting is a scam.",
+  "top_fraud_terms": [
+    {
+      "term": "administrative",
+      "weight": 6.986
+    },
+    {
+      "term": "link [link]",
+      "weight": 6.83
+    },
+    {
+      "term": "hospital",
+      "weight": 5.629
+    },
+    {
+      "term": "below link",
+      "weight": 5.399
+    },
+    {
+      "term": "using below",
+      "weight": 5.391
+    },
+    {
+      "term": "accounting",
+      "weight": 5.041
+    },
+    {
+      "term": "apply using",
+      "weight": 4.935
+    },
+    {
+      "term": "line requirements",
+      "weight": 4.636
+    },
+    {
+      "term": "link",
+      "weight": 4.464
+    },
+    {
+      "term": "data entry",
+      "weight": 4.452
+    },
+    {
+      "term": "earn",
+      "weight": 4.411
+    },
+    {
+      "term": "subsea",
+      "weight": 4.285
+    },
+    {
+      "term": "accion",
+      "weight": 4.17
+    },
+    {
+      "term": "accounting administrative",
+      "weight": 4.137
+    },
+    {
+      "term": "offshore",
+      "weight": 4.124
+    },
+    {
+      "term": "money",
+      "weight": 4.081
+    },
+    {
+      "term": "time hospital",
+      "weight": 3.994
+    },
+    {
+      "term": "assistant accountant",
+      "weight": 3.864
+    },
+    {
+      "term": "assistant",
+      "weight": 3.827
+    },
+    {
+      "term": "entry",
+      "weight": 3.778
+    },
+    {
+      "term": "[phone number]",
+      "weight": 3.761
+    },
+    {
+      "term": "part time",
+      "weight": 3.725
+    },
+    {
+      "term": "clerical",
+      "weight": 3.721
+    },
+    {
+      "term": "clerk",
+      "weight": 3.458
+    },
+    {
+      "term": "applicable unspecified",
+      "weight": 3.446
+    }
+  ],
+  "top_genuine_terms": [
+    {
+      "term": "our",
+      "weight": -4.015
+    },
+    {
+      "term": "software",
+      "weight": -3.396
+    },
+    {
+      "term": "web",
+      "weight": -3.351
+    },
+    {
+      "term": "english",
+      "weight": -3.303
+    },
+    {
+      "term": "time associate",
+      "weight": -3.164
+    },
+    {
+      "term": "digital",
+      "weight": -3.149
+    },
+    {
+      "term": "companies",
+      "weight": -3.097
+    },
+    {
+      "term": "growing",
+      "weight": -3.096
+    },
+    {
+      "term": "gr",
+      "weight": -3.077
+    },
+    {
+      "term": "recruitment",
+      "weight": -3.025
+    },
+    {
+      "term": "it",
+      "weight": -2.97
+    },
+    {
+      "term": "an",
+      "weight": -2.898
+    },
+    {
+      "term": "associate",
+      "weight": -2.892
+    },
+    {
+      "term": "about",
+      "weight": -2.831
+    },
+    {
+      "term": "our clients",
+      "weight": -2.794
+    },
+    {
+      "term": "client",
+      "weight": -2.774
+    },
+    {
+      "term": "by",
+      "weight": -2.755
+    },
+    {
+      "term": "team",
+      "weight": -2.744
+    },
+    {
+      "term": "experience",
+      "weight": -2.687
+    },
+    {
+      "term": "search",
+      "weight": -2.657
+    },
+    {
+      "term": "new",
+      "weight": -2.634
+    },
+    {
+      "term": "00",
+      "weight": -2.623
+    },
+    {
+      "term": "clients",
+      "weight": -2.557
+    },
+    {
+      "term": "creative",
+      "weight": -2.408
+    },
+    {
+      "term": "agency",
+      "weight": -2.38
+    }
+  ],
+  "test_metrics": {
+    "threshold": 0.5,
+    "n_samples": 3492,
+    "accuracy": 0.9877,
+    "precision": 0.9211,
+    "recall": 0.8187,
+    "f1_score": 0.8669,
+    "roc_auc": 0.9894,
+    "pr_auc": 0.928,
+    "confusion_matrix": {
+      "labels": [
+        "genuine",
+        "fraudulent"
+      ],
+      "matrix": [
+        [
+          3309,
+          12
+        ],
+        [
+          31,
+          140
+        ]
+      ],
+      "true_negative": 3309,
+      "false_positive": 12,
+      "false_negative": 31,
+      "true_positive": 140
+    },
+    "classification_report": {
+      "genuine": {
+        "precision": 0.9907185628742515,
+        "recall": 0.996386630532972,
+        "f1-score": 0.9935445128359105,
+        "support": 3321.0
+      },
+      "fraudulent": {
+        "precision": 0.9210526315789473,
+        "recall": 0.8187134502923976,
+        "f1-score": 0.8668730650154799,
+        "support": 171.0
+      },
+      "accuracy": 0.9876861397479955,
+      "macro avg": {
+        "precision": 0.9558855972265994,
+        "recall": 0.9075500404126848,
+        "f1-score": 0.9302087889256951,
+        "support": 3492.0
+      },
+      "weighted avg": {
+        "precision": 0.9873070868572135,
+        "recall": 0.9876861397479955,
+        "f1-score": 0.9873415295663533,
+        "support": 3492.0
+      }
+    }
+  }
+}
