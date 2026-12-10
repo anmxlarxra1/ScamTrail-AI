@@ -3,7 +3,11 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
-  server: { port: 5173, host: "localhost", strictPort: true },
+  // Same-origin API in every launcher mode: the browser only ever talks to the UI origin, `/api` is proxied.
+  server: {
+    port: 5173, host: "localhost", strictPort: true,
+    proxy: { "/api": process.env.DEMO_API_TARGET || "http://127.0.0.1:8000" },
+  },
   // Public demo: one origin for UI + API (`/api` proxied to the backend), tunnel hosts allowed.
   preview: {
     port: 5173,

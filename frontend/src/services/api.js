@@ -1,5 +1,6 @@
 // Central API client. Backend URL is configurable via VITE_API_URL (frontend/.env).
-export const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "");
+// Empty = same origin (`/api` is proxied by the dev/preview server). start.sh may still set an absolute URL in frontend/.env.
+export const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 
 export class ApiError extends Error {
   constructor(message, status, errors) {
@@ -21,7 +22,7 @@ async function request(path, { method = "GET", body, form, signal } = {}) {
   } catch (err) {
     if (err.name === "AbortError") throw err;
     throw new ApiError(
-      `Cannot reach the ScamShield backend at ${API_URL}. Is it running? (start.bat / uvicorn app.main:app)`,
+      `Cannot reach the API at ${API_URL || window.location.origin}/api. Start the app with ./start_demo.sh (see .demo-logs/api.log).`,
       0,
     );
   }
