@@ -1,0 +1,2 @@
+timestamp_ist,operation,params,estimated_credits,actual_credits,balance_after,purpose,measured_improvement
+2026-12-10 15:40,invent estimate x4 (100/300/600/1000 rows),estimate=True,0,0,1500,"price discovery: 0.1 credit/row flat",n/a

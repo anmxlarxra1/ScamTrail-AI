@@ -92,6 +92,13 @@ def main() -> None:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
         summary[s] = {"n": len(recs), "scam": sum(r["gold"]["is_scam"] for r in recs),
                       "chats_with_payment_turn>1": sum(1 for r in recs if (r["gold"]["payment_turn"] or 0) > 1)}
+    dev = [to_record(b, "DEV") for b in parse_blocks(ROOT / "data/dev/authored/DEV.txt")]
+    for r in dev:
+        assert r["id"] not in seen, f"duplicate id {r['id']}"
+    with open(ROOT / "data/dev/DEV.jsonl", "w", encoding="utf-8") as f:
+        for r in dev:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    summary["DEV"] = {"n": len(dev), "scam": sum(r["gold"]["is_scam"] for r in dev)}
     ext = trilingual()
     with open(TEST / "T6_external.jsonl", "w", encoding="utf-8") as f:
         for r in ext:

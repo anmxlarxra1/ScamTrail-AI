@@ -10,7 +10,7 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"  # 1.1: scam_family must be a single string (prompt frozen before any B/C test run)
 
 ARTIFACT_TYPES = ("job_post", "chat", "offer_letter", "email", "sms")
 VERDICTS = ("likely_scam", "suspicious", "likely_legit", "insufficient_info")
@@ -46,7 +46,7 @@ SYSTEM_PROMPT = (
     f"verdict is one of {list(VERDICTS)}. risk_score is an integer 0-100. stage is one of {list(STAGES)}. "
     f"tactics is a list of objects {{\"tactic\": one of {list(TACTICS)}, \"evidence\": exact quote}}; every evidence "
     "string MUST be copied verbatim from the artifact. "
-    f"scam_family is one of {list(SCAM_FAMILIES)}. language is one of {list(LANGUAGES)}. "
+    f"scam_family is ONE string from {list(SCAM_FAMILIES)} (use none when not a scam). language is one of {list(LANGUAGES)}. "
     "explanation: 2-3 plain sentences in the artifact's language. next_safe_action: one concrete step. "
     "If the artifact is too short or ambiguous to judge, use verdict insufficient_info and say what to verify. "
     "Never invent facts about companies."

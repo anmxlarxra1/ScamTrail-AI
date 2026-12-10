@@ -25,25 +25,15 @@ from pathlib import Path
 
 from datasketch import MinHash, MinHashLSH
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from emscad_text import posting_text  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "data/raw/emscad/fake_job_postings.csv"
 SEED = 20261210
 TEST_FRAC, DEV_FRAC = 0.15, 0.05
 LLM_FRAUD, LLM_GENUINE = 75, 225
-FIELDS = ["title", "location", "department", "salary_range", "company_profile", "description",
-          "requirements", "benefits", "employment_type", "required_experience", "required_education",
-          "industry", "function"]
 csv.field_size_limit(sys.maxsize)
-
-
-def posting_text(r: dict) -> str:
-    """Human-readable posting as the user would paste it (same text for A, B and C)."""
-    parts = []
-    for f in FIELDS:
-        v = (r.get(f) or "").strip()
-        if v:
-            parts.append(f"{f.replace('_', ' ').title()}: {v}")
-    return "\n".join(parts)
 
 
 def shingles(text: str, n: int = 5) -> set[str]:
@@ -88,6 +78,9 @@ def main() -> None:
     groups = defaultdict(list)
     for i in range(n):
         groups[dsu.find(i)].append(i)
+    # canonical, run-independent group id = smallest member index (set order in LSH is hash-seeded)
+    canon = {root: min(m) for root, m in groups.items()}
+    gid_of = lambda i: canon[dsu.find(i)]  # noqa: E731
     # stratify groups by whether they contain fraud, then shuffle and fill test/dev by row budget
     rng = random.Random(SEED)
     split = {}
@@ -115,13 +108,13 @@ def main() -> None:
         w = csv.writer(f)
         w.writerow(["job_id", "group_id", "split", "fraudulent"])
         for i, r in enumerate(rows):
-            w.writerow([r["job_id"], dsu.find(i), split[i], r["fraudulent"]])
+            w.writerow([r["job_id"], gid_of(i), split[i], r["fraudulent"]])
 
     def rec(i: int, sid: str) -> dict:
         lab = int(rows[i]["fraudulent"])
         return {"id": f"emscad-{rows[i]['job_id']}", "set": sid, "origin": "real", "source": "emscad",
                 "artifact_type": "job_post", "language": "en", "text": texts[i],
-                "gold": {"is_scam": bool(lab)}, "group_id": dsu.find(i)}
+                "gold": {"is_scam": bool(lab)}, "group_id": gid_of(i)}
 
     test_idx = [i for i in range(n) if split[i] == "test"]
     dev_idx = [i for i in range(n) if split[i] == "dev"]
@@ -132,7 +125,7 @@ def main() -> None:
     rng2 = random.Random(SEED + 1)
     seen, fr, ge = set(), [], []
     for i in rng2.sample(test_idx, len(test_idx)):
-        g = dsu.find(i)
+        g = gid_of(i)
         if g in seen:
             continue
         seen.add(g)

@@ -1,0 +1,183 @@
+{
+ "system": "A",
+ "train": {
+  "train_rows": 13905,
+  "train_fraud": 682,
+  "best_C": 10.0,
+  "cv_f1": 0.8777
+ },
+ "T1_full_ml_only": {
+  "n": 3041,
+  "pos": 139,
+  "tp": 100,
+  "fp": 14,
+  "fn": 39,
+  "tn": 2888,
+  "precision": 0.8772,
+  "recall": 0.7194,
+  "f1": 0.7905,
+  "fpr": 0.0048,
+  "fnr": 0.2806,
+  "roc_auc": 0.9296,
+  "pr_auc": 0.7714
+ },
+ "T1_emscad_llm": {
+  "n": 291,
+  "pos": 66,
+  "tp": 53,
+  "fp": 20,
+  "fn": 13,
+  "tn": 205,
+  "precision": 0.726,
+  "recall": 0.803,
+  "f1": 0.7626,
+  "fpr": 0.0889,
+  "fnr": 0.197,
+  "f1_ci95": [
+   0.6774,
+   0.8387
+  ]
+ },
+ "T2": {
+  "n": 26,
+  "pos": 16,
+  "tp": 13,
+  "fp": 2,
+  "fn": 3,
+  "tn": 8,
+  "precision": 0.8667,
+  "recall": 0.8125,
+  "f1": 0.8387,
+  "fpr": 0.2,
+  "fnr": 0.1875,
+  "f1_ci95": [
+   0.64,
+   0.9474
+  ],
+  "verdict_acc": 0.6154
+ },
+ "T3": {
+  "n": 24,
+  "pos": 14,
+  "tp": 2,
+  "fp": 0,
+  "fn": 12,
+  "tn": 10,
+  "precision": 1.0,
+  "recall": 0.1429,
+  "f1": 0.25,
+  "fpr": 0.0,
+  "fnr": 0.8571,
+  "f1_ci95": [
+   0.0,
+   0.5333
+  ],
+  "verdict_acc": 0.375
+ },
+ "T4": {
+  "n": 8,
+  "pos": 8,
+  "tp": 4,
+  "fp": 0,
+  "fn": 4,
+  "tn": 0,
+  "precision": 1.0,
+  "recall": 0.5,
+  "f1": 0.6667,
+  "fpr": 0.0,
+  "fnr": 0.5,
+  "f1_ci95": [
+   0.2222,
+   0.9333
+  ],
+  "verdict_acc": 0.125
+ },
+ "T5": {
+  "n": 14,
+  "pos": 8,
+  "tp": 7,
+  "fp": 1,
+  "fn": 1,
+  "tn": 5,
+  "precision": 0.875,
+  "recall": 0.875,
+  "f1": 0.875,
+  "fpr": 0.1667,
+  "fnr": 0.125,
+  "f1_ci95": [
+   0.6667,
+   1.0
+  ],
+  "verdict_acc": 0.8571
+ },
+ "T6_external": {
+  "n": 159,
+  "pos": 69,
+  "tp": 20,
+  "fp": 10,
+  "fn": 49,
+  "tn": 80,
+  "precision": 0.6667,
+  "recall": 0.2899,
+  "f1": 0.404,
+  "fpr": 0.1111,
+  "fnr": 0.7101,
+  "f1_ci95": [
+   0.2889,
+   0.52
+  ]
+ },
+ "early_warning": {
+  "n": 24,
+  "warned_before_payment": 5,
+  "rate": 0.2083,
+  "mean_lead_messages": 0.46
+ },
+ "prefix_fpr_legit_chats": {
+  "prefixes": 42,
+  "flagged": 2,
+  "rate": 0.0476
+ },
+ "by_language_authored": {
+  "en": {
+   "n": 38,
+   "pos": 23,
+   "tp": 19,
+   "fp": 3,
+   "fn": 4,
+   "tn": 12,
+   "precision": 0.8636,
+   "recall": 0.8261,
+   "f1": 0.8444,
+   "fpr": 0.2,
+   "fnr": 0.1739
+  },
+  "hinglish": {
+   "n": 22,
+   "pos": 13,
+   "tp": 3,
+   "fp": 0,
+   "fn": 10,
+   "tn": 9,
+   "precision": 1.0,
+   "recall": 0.2308,
+   "f1": 0.375,
+   "fpr": 0.0,
+   "fnr": 0.7692
+  },
+  "hi": {
+   "n": 4,
+   "pos": 2,
+   "tp": 0,
+   "fp": 0,
+   "fn": 2,
+   "tn": 2,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "fpr": 0.0,
+   "fnr": 1.0
+  }
+ },
+ "seconds": 36.8
+}
