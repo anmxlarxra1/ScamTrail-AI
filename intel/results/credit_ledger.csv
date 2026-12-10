@@ -9,3 +9,4 @@ timestamp_ist,operation,params,estimated_credits,actual_credits,balance_after,pu
 2026-12-10 15:55,invent RUN,scamtrail-invent-s2_chats_by_stage-v1 rows=320 id=b693c1bb-c75a-486a-b87c-2b8b89dae81a,32.0,,1470.0,targeted slice s2_chats_by_stage,
 2026-12-10 15:55,invent RUN,scamtrail-invent-s3_hard_negatives-v1 rows=160 id=bf0f3f22-e01d-4661-8052-4d0023b6234a,16.0,,1438.0,targeted slice s3_hard_negatives,
 2026-12-10 15:55,invent RUN,scamtrail-invent-s4_ambiguous_short-v1 rows=80 id=d30fc533-b645-43b6-a0fb-bf417623b679,8.0,,1422.0,targeted slice s4_ambiguous_short,
+2026-12-10 17:47,upload raw,scamtrail-train-v1.csv as scamtrail-train-v1,0,0,,final training set for AutoScientist,

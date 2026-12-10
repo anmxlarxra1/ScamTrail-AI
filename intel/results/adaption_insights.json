@@ -1,0 +1,39 @@
+{
+ "emscad_adapted": {
+  "status": "running",
+  "quality": null,
+  "diversity": null
+ },
+ "s1_india_posts": {
+  "status": "running",
+  "quality": null,
+  "diversity": null
+ },
+ "s2_chats_by_stage": {
+  "status": "running",
+  "quality": null,
+  "diversity": null
+ },
+ "s3_hard_negatives": {
+  "status": "succeeded",
+  "quality": {
+   "grade_before": "B",
+   "grade_after": "B",
+   "score_before": 8.0,
+   "score_after": 7.5,
+   "percentile_after": 11.8,
+   "improvement_percent": -6.3
+  },
+  "diversity": {
+   "tau": 0.1,
+   "dcscore": 17.45114704440034,
+   "num_samples": 100,
+   "dcscore_normalized": 0.1745114704440034
+  }
+ },
+ "s4_ambiguous_short": {
+  "status": "running",
+  "quality": null,
+  "diversity": null
+ }
+}

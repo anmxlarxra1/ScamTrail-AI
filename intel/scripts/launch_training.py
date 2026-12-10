@@ -23,11 +23,12 @@ PAYLOAD = dict(
     max_iterations=1,                       # single iteration: bounded cost
     augmentation_domain_rows=0,             # no paid synthetic top-up
     augmentation_general_rows=0,
-    hyperparams={"training_type": "lora", "n_epochs": 1, "learning_rate": 5e-05, "lora_r": 16, "lora_alpha": 32,
-                 "lora_dropout": 0.0, "lora_trainable_modules": "all-linear", "train_on_inputs": False},  # = platform recommendation
+    hyperparams=None,                       # filled below with the platform recommendation for THIS dataset, verbatim
     idempotency_key=f"scamtrail-run1-{ds}",
 )
 c = Adaption()
+rec = c.autoscientist.recommend_hyperparams(dataset_id=ds, model=PAYLOAD["model"], augmentation_domain_rows=0, augmentation_general_rows=0).to_dict()
+PAYLOAD["hyperparams"] = {**rec["hyperparams"], "training_type": "lora", "train_on_inputs": False}
 st = c.datasets.get_status(ds).to_dict()
 print("dataset:", json.dumps({k: st.get(k) for k in ("status", "row_count")}))
 print("payload:", json.dumps({k: v for k, v in PAYLOAD.items() if k != "dataset_id"}, indent=1))
