@@ -33,6 +33,8 @@ Input format: `ARTIFACT_TYPE: chat|post|offer\n[Recruiter]: …\n[Candidate]: �
 
 ## 3. Pilot training set (~1,200 rows after QC; AutoScientist minimum is 1,000)
 
+> **Updated after the PS was verified (posting-centric, see `HACKATHON_REQUIREMENTS.md`):** about 45% of rows are postings. That includes ~400 **real EMSCAD training-split postings turned into SFT rows by Adaptive Data** (a real raw file → training data, which is the event's first listed path). Conversations drop to ~35%. The `explanation` field is mandatory. Provenance registry: `intel/data/SOURCES.csv`. The table below shows the original composition; scale it to these proportions.
+
 | Slice | Rows | Notes |
 |---|---|---|
 | Scam conversations, 5 families (advance_fee, certificate, impersonation, data_harvesting, overseas) | 500 | Every stage is represented. **Conversation prefixes are included** so the model learns to call earlier stages |

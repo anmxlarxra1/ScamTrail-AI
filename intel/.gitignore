@@ -1,0 +1,6 @@
+.env
+.venv/
+models/
+data/raw/
+results/raw/
+*.tgz
