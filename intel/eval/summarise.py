@@ -13,9 +13,10 @@ sys.path.insert(0, str(INTEL))
 from eval.metrics import binary, bootstrap_ci, early_warning, prefix_fpr  # noqa: E402
 
 SETS = {"T1_llm": "EMSCAD real postings (grouped split, 66 fraud groups / 225 genuine)",
+        "T1_llm_clean": "EMSCAD real postings minus 6 with a near-duplicate in training (sensitivity check)",
         "T2": "Authored EN artifacts", "T3": "Authored Hinglish + Hindi", "T4": "Unseen family: task scams",
         "T5": "Authored India postings", "T6_external": "Third-party code-mixed (MIT)"}
-REAL = {"T1_llm"}
+REAL = {"T1_llm", "T1_llm_clean"}
 
 
 def load(s: str) -> list[dict]:
@@ -63,6 +64,13 @@ def main() -> None:
             if sub:
                 yt = [r["gold"]["is_scam"] for r in sub]; yp = [r["positive"] for r in sub]
                 res[key] = {**binary(yt, yp), "f1_ci95": bootstrap_ci(yt, yp), **llm_extras(sub)}
+        leak = INTEL / "results/leakage_near_dup_test_ids.json"
+        if leak.exists():  # sensitivity check: drop real test postings with a near-duplicate (J>=0.5) in training
+            bad = {k.split(":", 1)[1] for k in json.loads(leak.read_text()) if k.startswith("T1_llm:")}
+            sub = [r for r in rows if r["set"] == "T1_llm" and r["id"] not in bad]
+            if sub:
+                yt = [r["gold"]["is_scam"] for r in sub]; yp = [r["positive"] for r in sub]
+                res["T1_llm_clean"] = {**binary(yt, yp), "f1_ci95": bootstrap_ci(yt, yp), "excluded": len(bad)}
         chats = [r for r in rows if "prefix_flags" in r]
         fl = lambda r: {int(k): v for k, v in r["prefix_flags"].items()}  # noqa: E731
         res["early_warning"] = early_warning([{"payment_turn": r["gold"].get("payment_turn"), "prefix_flags": fl(r)} for r in chats if r["gold"]["is_scam"]])
