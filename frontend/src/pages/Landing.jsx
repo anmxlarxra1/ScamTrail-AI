@@ -96,7 +96,7 @@ function Measured() {
               <td className="py-2.5 pr-4">{label}</td>
               <td className="py-2.5 text-right font-mono tabular-nums">{a == null ? "–" : pct(a)}</td>
               <td className="py-2.5 text-right font-mono tabular-nums">{b == null ? "–" : pct(b)}</td>
-              <td className="py-2.5 text-right font-mono tabular-nums">{c == null ? <span className="text-ink/40 dark:text-white/40">evaluation pending</span> : pct(c)}</td>
+              <td className="py-2.5 text-right font-mono tabular-nums">{c == null ? <span className="text-ink/75 dark:text-white/70">evaluation pending</span> : pct(c)}</td>
             </tr>))}</tbody>
         </table>
       </div>
@@ -174,7 +174,7 @@ export default function Landing() {
           <dl className="mt-8 grid gap-x-10 sm:grid-cols-2">
             {LOOKS_FOR.map(([t, ex]) => (
               <div key={t} className="flex flex-col gap-1 border-b border-paper-line py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 dark:border-navy-700">
-                <dt className="font-medium">{t}</dt><dd className="font-mono text-[12px] text-ink/55 dark:text-white/50">{ex}</dd>
+                <dt className="font-medium">{t}</dt><dd className="font-mono text-[12px] text-ink/75 dark:text-white/70">{ex}</dd>
               </div>
             ))}
           </dl>
@@ -204,7 +204,7 @@ export default function Landing() {
             <Link to="/scamtrail" className="btn bg-trail px-5 py-3 text-ink hover:bg-trail-deep"><ShieldCheck className="h-5 w-5" /> Check it now</Link>
           </div>
         </section>
-        <footer className="mx-auto max-w-6xl px-5 py-8 text-xs text-ink/55 dark:text-white/45">
+        <footer className="mx-auto max-w-6xl px-5 py-8 text-xs text-ink/75 dark:text-white/70">
           ScamTrail gives estimates, not proof. It does not verify company registrations. Built on the ScamShield app for AI BuildFest 2026 · Track 01 · PS 01.
         </footer>
       </main>

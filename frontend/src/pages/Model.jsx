@@ -89,22 +89,22 @@ export default function Model() {
             <div key={k} className="glass p-5">
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className="font-bold">{name}</h3>
-                <span className={`rounded-sm px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${kind === "real" ? "bg-safe/15 text-safe" : "bg-ink/10 text-ink/60 dark:bg-white/10 dark:text-white/60"}`}>{kind}</span>
+                <span className={`rounded-sm px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${kind === "real" ? "bg-safe/15 text-safe" : "bg-ink/10 text-ink/75 dark:bg-white/10 dark:text-white/60"}`}>{kind}</span>
               </div>
               <p className="muted text-xs">n = {r[systems[0]][k]?.n} · positives {r[systems[0]][k]?.pos}</p>
-              <dl className="mt-3 space-y-2.5">
+              <div className="mt-3 space-y-2.5">
                 {systems.map((s) => {
                   const m = r[s][k];
                   if (!m) return null;
                   return (
                     <div key={s}>
-                      <div className="flex justify-between text-xs"><dt>{SYS[s]}</dt>
-                        <dd className="font-mono tabular-nums">F1 {pct(m.f1)} · recall {pct(m.recall)} · FPR {pct(m.fpr)}</dd></div>
+                      <div className="flex justify-between text-xs"><span>{SYS[s]}</span>
+                        <span className="font-mono tabular-nums">F1 {pct(m.f1)} · recall {pct(m.recall)} · FPR {pct(m.fpr)}</span></div>
                       <Bar value={m.f1} tone={s === "D" ? "bg-trail" : s === "C" ? "bg-trail/60" : s === "B" ? "bg-ink/60 dark:bg-white/60" : "bg-ink/30 dark:bg-white/30"} />
                     </div>
                   );
                 })}
-              </dl>
+              </div>
               {m95(r, systems, k)}
             </div>
           ))}
@@ -115,16 +115,16 @@ export default function Model() {
         <div className="glass p-5">
           <p className="eyebrow">Early warning · scam chats</p>
           <h3 className="mt-1 font-bold">Flagged on the messages before the money/ID request</h3>
-          <dl className="mt-3 space-y-2.5">{systems.map((s) => r[s].early_warning?.n ? (
-            <div key={s}><div className="flex justify-between text-xs"><dt>{SYS[s]}</dt><dd className="font-mono tabular-nums">{pct(r[s].early_warning.rate)} · lead {r[s].early_warning.mean_lead_messages} msgs · legit-prefix FPR {pct(r[s].prefix_fpr_legit?.rate)}</dd></div>
-              <Bar value={r[s].early_warning.rate} tone={s === "C" ? "bg-trail" : "bg-ink/50 dark:bg-white/50"} /></div>) : null)}</dl>
+          <div className="mt-3 space-y-2.5">{systems.map((s) => r[s].early_warning?.n ? (
+            <div key={s}><div className="flex justify-between text-xs"><span>{SYS[s]}</span><span className="font-mono tabular-nums">{pct(r[s].early_warning.rate)} · lead {r[s].early_warning.mean_lead_messages} msgs · legit-prefix FPR {pct(r[s].prefix_fpr_legit?.rate)}</span></div>
+              <Bar value={r[s].early_warning.rate} tone={s === "C" ? "bg-trail" : "bg-ink/50 dark:bg-white/50"} /></div>) : null)}</div>
           <p className="muted mt-2 text-xs">Each prefix is analysed without seeing later messages. {r[systems[0]].early_warning?.n} synthetic scam chats.</p>
         </div>
         <div className="glass p-5">
           <p className="eyebrow">Reliability (language models)</p>
           <h3 className="mt-1 font-bold">Valid JSON and verbatim evidence</h3>
-          <dl className="mt-3 space-y-2 text-xs">{systems.filter((s) => r[s].T2?.json_valid != null).map((s) => (
-            <div key={s} className="flex justify-between"><dt>{SYS[s]}</dt><dd className="font-mono tabular-nums">JSON {pct(r[s].T1_llm?.json_valid)} · grounded {pct(r[s].T1_llm?.grounding_rate)} · stage acc {pct(r[s].T2?.stage_acc)}</dd></div>))}</dl>
+          <div className="mt-3 space-y-2 text-xs">{systems.filter((s) => r[s].T2?.json_valid != null).map((s) => (
+            <div key={s} className="flex justify-between"><span>{SYS[s]}</span><span className="font-mono tabular-nums">JSON {pct(r[s].T1_llm?.json_valid)} · grounded {pct(r[s].T1_llm?.grounding_rate)} · stage acc {pct(r[s].T2?.stage_acc)}</span></div>))}</div>
           <p className="muted mt-2 text-xs">Quotes that are not found word for word in the input are removed before anything is shown to the user.</p>
         </div>
       </section>

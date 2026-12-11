@@ -10,12 +10,12 @@ import { api } from "../services/api";
 const NAV = [
   { to: "/scamtrail", label: "Check a message", icon: Radar },
   { to: "/model", label: "Model & evidence", icon: BarChart3 },
-  { to: "/analyze", label: "Classic analyzer", icon: ScanSearch },
+  { to: "/about", label: "About & Method", icon: Info },
+  { to: "/analyze", label: "Classic analyzer", icon: ScanSearch, group: "Classic tools" },
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/history", label: "History", icon: History },
   { to: "/analytics", label: "Analytics", icon: BarChart3 },
-  { to: "/assistant", label: "AI Assistant", icon: Bot },
-  { to: "/about", label: "About & Method", icon: Info },
+  { to: "/assistant", label: "Safety tips (rule-based)", icon: Bot },
 ];
 
 function BackendStatus() {
@@ -46,8 +46,10 @@ function SidebarContent({ onNavigate }) {
     <div className="flex h-full flex-col">
       <div className="px-5 py-5"><Logo /></div>
       <nav className="flex-1 space-y-1 px-3">
-        {NAV.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} onClick={onNavigate}
+        {NAV.map(({ to, label, icon: Icon, group }) => (
+          <div key={to}>
+          {group && <p className="eyebrow mt-5 mb-1 px-3">{group}</p>}
+          <NavLink to={to} onClick={onNavigate}
             className={({ isActive }) =>
               `group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition ${
                 isActive
@@ -57,6 +59,7 @@ function SidebarContent({ onNavigate }) {
             <Icon className="h-4.5 w-4.5 h-[18px] w-[18px]" />
             {label}
           </NavLink>
+          </div>
         ))}
       </nav>
       <div className="m-3 rounded-md border-l-4 border-alarm bg-alarm/[0.06] p-4">

@@ -19,7 +19,7 @@
     @apply rounded-md border border-paper-line bg-[#fbfaf6] dark:border-navy-700 dark:bg-navy-900;
   }
   .glass-hover { @apply transition hover:border-ink/40 dark:hover:border-trail/50; }
-  .eyebrow { @apply font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-ink/60 dark:text-[#e8e4da]/60; }
+  .eyebrow { @apply font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-ink/75 dark:text-[#e8e4da]/75; }
   .rule { @apply border-t border-paper-line dark:border-navy-700; }
   .ink-panel { @apply bg-navy-900 text-[#e8e4da]; }
   .btn {
@@ -42,7 +42,7 @@
            dark:placeholder:text-slate-500;
   }
   .label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400; }
-  .muted { @apply text-slate-500 dark:text-slate-400; }
+  .muted { @apply text-ink/75 dark:text-[#e8e4da]/75; }
   .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold; }
   .skeleton {
     @apply relative overflow-hidden rounded-lg bg-slate-200 dark:bg-white/5;

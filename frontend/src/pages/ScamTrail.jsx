@@ -64,6 +64,13 @@ export default function ScamTrail() {
   const [error, setError] = useState("");
   const [ocr, setOcr] = useState("");
   const [editing, setEditing] = useState(true);
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    if (!busy) { setElapsed(0); return undefined; }
+    const t0 = Date.now();
+    const id = setInterval(() => setElapsed(Math.round((Date.now() - t0) / 1000)), 500);
+    return () => clearInterval(id);
+  }, [busy]);
   const lines = useMemo(() => parseChat(text), [text]);
   const moneyLine = useMemo(() => lines.findIndex((l) => /(fee|charge|deposit|pay|bhej|UPI|Aadhaar|PAN|OTP|₹|Rs\.?\s?\d|rupe|शुल्क|रुपये)/i.test(l.body)) + 1, [lines]);
 
@@ -179,7 +186,7 @@ export default function ScamTrail() {
             {lines.length > 1 && lines.some((l) => l.who) && (
               <button className="btn-ghost" disabled={busy} onClick={replay}><PlayCircle className="h-4 w-4" /> Replay message by message</button>
             )}
-            {progress && <span className="font-mono text-xs text-ink/60 dark:text-white/60" aria-live="polite">{progress}</span>}
+            {progress && <span className="font-mono text-xs text-ink/75 dark:text-white/60" aria-live="polite">{progress} <span className="tabular-nums">{elapsed}s</span> · runs on a local 4B model, usually 7–15 s per message</span>}
           </div>
           {(ocr || error) && (
             <div className="px-4 pb-3">
@@ -208,7 +215,7 @@ export default function ScamTrail() {
               <div className="space-y-4 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <VerdictBadge verdict={result.verdict} size="lg" />
-                  <span className="font-mono text-[11px] text-ink/50 dark:text-white/50">{result.language} · {result.latency_s}s</span>
+                  <span className="font-mono text-[11px] text-ink/75 dark:text-white/70">{result.language} · {result.latency_s}s</span>
                 </div>
                 <RiskMeter score={result.risk_score} />
                 <StageTrail stage={result.stage} />
@@ -241,7 +248,7 @@ export default function ScamTrail() {
               <dl className="grid gap-3 p-5 text-xs sm:grid-cols-3">
                 <div><dt className="font-semibold text-alarm">Verified in your text</dt><dd className="muted mt-0.5">Quotes are checked to appear word for word.</dd></div>
                 <div><dt className="font-semibold">Model judgement</dt><dd className="muted mt-0.5">Verdict, stage and risk are estimates, not proof.</dd></div>
-                <div><dt className="font-semibold text-ink/60 dark:text-white/60">Not verified</dt><dd className="muted mt-0.5">Company names and domains aren't checked against registries.</dd></div>
+                <div><dt className="font-semibold text-ink/75 dark:text-white/60">Not verified</dt><dd className="muted mt-0.5">Company names and domains aren't checked against registries.</dd></div>
               </dl>
               <div className="p-5 text-sm">
                 <p className="eyebrow">Original ScamShield on the same text</p>

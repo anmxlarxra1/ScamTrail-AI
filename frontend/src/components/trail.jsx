@@ -50,7 +50,7 @@ export function StageTrail({ stage, dark = false }) {
                 : reached ? (danger ? "border-alarm bg-alarm/80" : "border-trail bg-trail/80")
                 : dark ? "border-white/25 bg-navy-900" : "border-ink/20 bg-paper"}`} />
             <span className={`mt-1.5 font-mono text-[10px] uppercase leading-tight tracking-wider sm:text-[11px]
-              ${current ? (dark ? "text-white" : "text-ink") : dark ? "text-white/45" : "text-ink/45"}`}>{label}</span>
+              ${current ? (dark ? "text-white" : "text-ink") : dark ? "text-white/70" : "text-ink/75"}`}>{label}</span>
           </li>
         );
       })}
@@ -103,7 +103,7 @@ export function ChatView({ text, tactics = [], visible, flags = {}, dark = false
         const f = flags[i + 1];
         return (
           <li key={i} className={`flex animate-pop-in flex-col ${mine ? "items-end" : "items-start"}`}>
-            <span className={`mb-0.5 font-mono text-[10px] uppercase tracking-wider ${dark ? "text-white/40" : "text-ink/45"}`}>
+            <span className={`mb-0.5 font-mono text-[10px] uppercase tracking-wider ${dark ? "text-white/70" : "text-ink/75"}`}>
               {l.who || "message"} · {i + 1}
             </span>
             <span className={`max-w-[88%] rounded-md px-3 py-2 text-[14px] leading-6
