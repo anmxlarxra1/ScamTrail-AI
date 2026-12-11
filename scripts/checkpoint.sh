@@ -9,6 +9,7 @@ LOCK=.git/checkpoint.lock
 PATHS=(intel/eval intel/scripts intel/results intel/data/dev intel/data/train intel/data/invent_prompts intel/schema.py
        backend/app backend/tests frontend/src frontend/index.html frontend/public docs scripts
        frontend/tailwind.config.js frontend/vite.config.js frontend/package.json frontend/package-lock.json .gitignore
+       deploy/hf-space/Dockerfile deploy/hf-space/start.sh deploy/hf-space/prepare.sh deploy/hf-space/SPACE_README.md THIRD_PARTY_NOTICES.md
        README.md SUBMISSION.md CHECKPOINT.md start_demo.sh)
 
 one() {
