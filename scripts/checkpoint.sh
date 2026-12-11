@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.."
 LOCK=.git/checkpoint.lock
 PATHS=(intel/eval intel/scripts intel/results intel/data/dev intel/data/train intel/data/invent_prompts intel/schema.py
        backend/app backend/tests frontend/src frontend/index.html frontend/public docs scripts
+       frontend/tailwind.config.js frontend/vite.config.js frontend/package.json frontend/package-lock.json .gitignore
        README.md SUBMISSION.md CHECKPOINT.md start_demo.sh)
 
 one() {

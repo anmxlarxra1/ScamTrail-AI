@@ -14,10 +14,10 @@ export default {
         navy: { 950: "#0b0d11", 900: "#12151b", 800: "#1a1e26", 700: "#262b35" },
         ink: { DEFAULT: "#12151b", soft: "#2a2f39" },
         paper: { DEFAULT: "#f4f1ea", deep: "#ebe6db", line: "#d8d1c2" },
-        trail: { DEFAULT: "#e8a317", deep: "#b97f0a", soft: "#fbe7b8" },
+        trail: { DEFAULT: "#e8a317", deep: "#8a5d07", soft: "#fbe7b8" },
         alarm: "#c8372d",
-        safe: "#1e7a55",
-        brand: { purple: "#b97f0a", violet: "#e8a317", blue: "#8a5d07", cyan: "#f0c050" },
+        safe: "#17664a",
+        brand: { purple: "#8a5d07", violet: "#e8a317", blue: "#8a5d07", cyan: "#f0c050" },
       },
       boxShadow: {
         glow: "0 0 0 1px rgba(18,21,27,.12)",
