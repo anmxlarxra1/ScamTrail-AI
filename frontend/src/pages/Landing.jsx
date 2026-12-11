@@ -75,10 +75,11 @@ function Measured() {
   if (!r?.A || !r?.B) return null;
   const pct = (v) => `${Math.round(v * 100)}%`;
   const rows = [
-    ["Scam chats flagged before the money request", r.A.early_warning?.rate, r.B.early_warning?.rate, r.C?.early_warning?.rate],
-    ["Hinglish + Hindi scams caught (recall)", r.A.T3?.recall, r.B.T3?.recall, r.C?.T3?.recall],
-    ["Real fraudulent postings caught (EMSCAD recall)", r.A.T1_llm?.recall, r.B.T1_llm?.recall, r.C?.T1_llm?.recall],
-    ["Genuine postings wrongly flagged (EMSCAD false-positive rate)", r.A.T1_llm?.fpr, r.B.T1_llm?.fpr, r.C?.T1_llm?.fpr],
+    ["Scam chats flagged before the money request", r.A.early_warning?.rate, r.B.early_warning?.rate, (r.D || r.C)?.early_warning?.rate],
+    ["Hinglish + Hindi scams caught (recall)", r.A.T3?.recall, r.B.T3?.recall, (r.D || r.C)?.T3?.recall],
+    ["Real fraudulent postings caught (EMSCAD recall)", r.A.T1_llm?.recall, r.B.T1_llm?.recall, (r.D || r.C)?.T1_llm?.recall],
+    ["Genuine postings wrongly flagged (EMSCAD false-positive rate)", r.A.T1_llm?.fpr, r.B.T1_llm?.fpr, (r.D || r.C)?.T1_llm?.fpr],
+    ["Real postings F1", r.A.T1_llm?.f1, r.B.T1_llm?.f1, (r.D || r.C)?.T1_llm?.f1],
   ];
   return (
     <section className="rule mx-auto max-w-6xl px-5 py-16">
@@ -89,7 +90,7 @@ function Measured() {
         <table className="w-full min-w-[600px] text-sm">
           <thead><tr className="border-b border-ink/25 text-left dark:border-white/15">
             <th className="py-2 font-medium">Test</th><th className="py-2 text-right font-medium">Keyword + ML (original)</th>
-            <th className="py-2 text-right font-medium">Qwen3.5-4B (untrained)</th><th className="py-2 text-right font-medium">ScamTrail (Adaption-trained)</th></tr></thead>
+            <th className="py-2 text-right font-medium">Qwen3.5-4B (untrained)</th><th className="py-2 text-right font-medium">ScamTrail (Adaption-trained, deployed)</th></tr></thead>
           <tbody>{rows.map(([label, a, b, c]) => (
             <tr key={label} className="border-b border-paper-line dark:border-navy-700">
               <td className="py-2.5 pr-4">{label}</td>

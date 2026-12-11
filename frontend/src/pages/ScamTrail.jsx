@@ -16,7 +16,7 @@ const EXAMPLES = [
 ];
 const TYPES = [["job_post", "Job / internship post"], ["chat", "Recruiter chat"], ["offer_letter", "Offer letter"], ["email", "Email"], ["sms", "SMS"]];
 
-const SYS_LABEL = { A: "Original keyword + ML", B: "Qwen3.5-4B (untrained)", C: "ScamTrail (Adaption-trained)" };
+const SYS_LABEL = { A: "Original keyword + ML", B: "Qwen3.5-4B (untrained)", C: "+ Adaption LoRA", D: "ScamTrail (deployed hybrid)" };
 const ROWS = [
   ["Real postings (EMSCAD) F1", (r) => r.T1_llm?.f1], ["Real postings recall", (r) => r.T1_llm?.recall],
   ["Real postings false-positive rate", (r) => r.T1_llm?.fpr], ["Hinglish + Hindi F1", (r) => r.T3?.f1],
@@ -27,7 +27,7 @@ function ResultsPanel() {
   const [res, setRes] = useState(null);
   useEffect(() => { api.scamtrailResults().then(setRes).catch(() => setRes(null)); }, []);
   if (!res) return null;
-  const systems = ["A", "B", "C"].filter((s) => res[s]);
+  const systems = ["A", "B", "C", "D"].filter((s) => res[s]);
   const fmt = (v) => (v == null ? "–" : `${Math.round(v * 100)}%`);
   return (
     <section className="glass p-5">
