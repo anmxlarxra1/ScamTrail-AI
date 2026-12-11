@@ -779,6 +779,30 @@
    }
   }
  },
+ "M": {
+  "T1_llm": {
+   "n": 291,
+   "pos": 66,
+   "tp": 47,
+   "fp": 3,
+   "fn": 19,
+   "tn": 222,
+   "precision": 0.94,
+   "recall": 0.7121,
+   "f1": 0.8103,
+   "fpr": 0.0133,
+   "fnr": 0.2879,
+   "f1_ci95": [
+    0.7216,
+    0.8833
+   ]
+  },
+  "note": "classic TF-IDF+LR component alone (p>=0.5); post-hoc comparison on the same 291 real postings"
+ },
+ "D_vs_M": {
+  "fraud_caught_only_by_C": 3,
+  "false_alarms_added_by_C": 1
+ },
  "dataset": {
   "unique_rows": 2000,
   "class_balance": {

@@ -40,6 +40,7 @@ A = original ScamShield (TF-IDF+LR retrained on a grouped split, plus rules). B 
 | **Real EMSCAD postings: F1 [95% CI]** | 0.76 [0.68–0.84] | 0.19 [0.07–0.31] | 0.40 [0.25–0.53] | **0.83 [0.75–0.90]** |
 | Real postings: recall / FPR | 0.80 / 9% | 0.11 / 0% | 0.26 / 1% | **0.76 / 2%** |
 | Real postings minus 6 with near-duplicates in training (sensitivity) | 0.75 | 0.20 | 0.42 | **0.83** |
+| *Classic ML component alone, same 291 postings (post-hoc):* F1 **0.81** [0.72–0.88], recall 0.71, FPR 1.3% | | | | |
 | English recruitment messages F1 (synthetic, n=26) | 0.84 | 0.93 | 1.00 | 1.00 |
 | Hinglish + Hindi F1 / FPR (synthetic, n=24) | 0.25 / 0% | 0.97 / 10% | **1.00 / 0%** | 1.00 / 0% |
 | Unseen scam family (task scams) F1 (synthetic, n=8) | 0.67 | 1.00 | 1.00 | 1.00 |
@@ -48,7 +49,7 @@ A = original ScamShield (TF-IDF+LR retrained on a grouped split, plus rules). B 
 | False alarms on legitimate chat prefixes | 5% | 9.5% | **4.8%** | 4.8% |
 | Valid JSON / grounded evidence (real postings) | – | 99.7% / 96% | 99.7% / **98.5%** | – |
 
-**What Adaption training changed (C vs the same model untrained, B):** real-posting F1 0.19 → 0.40; Hinglish false alarms 10% → 0%; third-party false alarms 32% → 14%; false alarms on legitimate chat prefixes halved; evidence grounding 96% → 98.5%; stage accuracy up on 3 of 4 authored sets. **Honest limit:** C alone still misses most real postings (recall 0.26), so the product combines it with the classic classifier (D): best real-posting F1 (0.83) at a 2% false-positive rate, while keeping the LLM's Hinglish, chat and early-warning behaviour.
+**What Adaption training changed (C vs the same model untrained, B):** real-posting F1 0.19 → 0.40; Hinglish false alarms 10% → 0%; third-party false alarms 32% → 14%; false alarms on legitimate chat prefixes halved; evidence grounding 96% → 98.5%; stage accuracy up on 3 of 4 authored sets. **Honest limit:** C alone still misses most real postings (recall 0.26). The deployed hybrid D reaches 0.83 F1, but its classic ML component alone already scores 0.81 on the same postings: the trained LLM adds only 3 extra frauds (and 1 false alarm) there, a gain within the confidence intervals. Its measured value is elsewhere: Hinglish/Hindi and chat understanding (classic model: Hinglish F1 0.25), early warning before payment (83% vs 21%), fewer false alarms, quoted evidence and stage tracking. Root cause (training/dev data): our output format requires a verbatim red-flag quote, but many real EMSCAD frauds contain no quotable red flag (their signal is statistical style), so the LLM is confidently wrong on them (risk scores cluster at 5-15 or 85-95; no threshold helps).
 
 **Selection and integrity notes.** Run 1 and Run 2 tied on the pre-set dev rules; a lower-FPR tie-break (added after the tie, decided by one posting) chose Run 2. Dev recall (0.62) turned out to be inflated by one 20-posting template group; counted one posting per group it was 0.35 (C) vs 0.13 (B). The hybrid was chosen on dev (commit `0e083c7`) before the final C test numbers existed. No tuning on test data.
 
@@ -108,7 +109,7 @@ Problem (₹ lost in chats; 42% of Indian WhatsApp users received fake offers, L
 
 ## 12. Judge Q&A
 - **"Isn't this an LLM wrapper?"** No. The model is our own LoRA trained with AutoScientist on data we built. The untrained model (B) is measured separately: real-posting F1 0.19 vs 0.40 after training.
-- **"Why a hybrid?"** Measured on dev: the LLM catches chats, Hinglish and early signals; the classic classifier catches real postings. Combined (decided on dev, tested once): F1 0.83 vs 0.76 for the classic model alone, with false positives down from 9% to 2%.
+- **"Why a hybrid?"** Measured on dev: the LLM catches chats, Hinglish and early signals; the classic classifier catches real postings. Combined (decided on dev, tested once): F1 0.83 on real postings vs 0.81 for the classic ML component alone (small, within CI) and 0.76 for the original rules+ML app; the hybrid's real value is that one system handles postings, chats and Hinglish with quoted evidence.
 - **"Did you tune on the test?"** No. Rules and the hybrid were committed before the final test run (git history shows the times). We also report what went wrong: dev recall was inflated by template duplicates, and the Run 1/Run 2 tie-break was added after the tie.
 - **"Synthetic test leakage?"** Tests were frozen and hashed first, never uploaded, MinHash-filtered against all training rows; one scam family (task scams) was entirely held out; real EMSCAD results are reported separately.
 - **"False positives?"** FPR is reported on real genuine postings and on hard-negative chats; "not enough information" avoids accusing on thin evidence.

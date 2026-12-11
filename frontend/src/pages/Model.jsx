@@ -4,7 +4,7 @@ import { api } from "../services/api";
 import { Skeleton } from "../components/ui";
 
 // Every number on this page is read from intel/results (evaluation + Adaption run records). Nothing is typed in by hand.
-const SYS = { A: "Original keyword + ML", B: "Qwen3.5-4B, untrained", C: "Qwen3.5-4B + Adaption LoRA", D: "ScamTrail deployed (C + classic model)" };
+const SYS = { A: "Original ScamShield (rules + ML)", M: "Classic ML component alone (post-hoc)", B: "Qwen3.5-4B, untrained", C: "Qwen3.5-4B + Adaption LoRA", D: "ScamTrail deployed (C OR classic ML)" };
 const SETS = [
   ["T1_llm", "EMSCAD real job postings", "real"], ["T2", "English recruitment messages", "synthetic"],
   ["T3", "Hinglish + Hindi messages", "synthetic"], ["T5", "Indian job postings", "synthetic"],
@@ -26,7 +26,7 @@ export default function Model() {
   useEffect(() => { api.scamtrailResults().then(setR).catch((e) => setErr(e.message)); }, []);
   if (err) return <p className="text-sm text-alarm" role="alert">Results unavailable: {err}</p>;
   if (!r) return <div className="space-y-4"><Skeleton className="h-10 w-72" /><Skeleton className="h-40 w-full" /><Skeleton className="h-64 w-full" /></div>;
-  const systems = ["A", "B", "C", "D"].filter((s) => r[s]);
+  const systems = ["A", "M", "B", "C", "D"].filter((s) => r[s]);
   const ds = r.dataset;
   const real = ds ? (ds.by_source._emscad_partial || 0) + (ds.by_source.emscad_v2_adapted || 0) : 0;
   const runs = Object.entries(r.training_runs || {});

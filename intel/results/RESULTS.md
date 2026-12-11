@@ -18,6 +18,8 @@ Positive = likely_scam or suspicious. 95% CIs: 1,000x bootstrap. Synthetic sets 
 | EMSCAD real postings minus 6 with a near-duplicate in training (sensitivity check) | C | 285 | 0.89 | 0.27 | 0.42 [0.2609, 0.5455] | 0.01 | - | - | - |
 | EMSCAD real postings minus 6 with a near-duplicate in training (sensitivity check) | D | 285 | 0.94 | 0.74 | 0.83 [0.75, 0.8991] | 0.01 | - | - | - |
 
+**Fair component comparison (post-hoc, same 291 real postings):** classic ML alone F1 0.81 [0.7216, 0.8833] (recall 0.71, FPR 0.01). The hybrid D adds 3 frauds caught only by the trained LLM and 1 extra false alarm(s): on real postings the hybrid's gain over its classic component is small and within the confidence intervals. The trained LLM's measured value is on multilingual messages, chats, false-alarm reduction, evidence and stage.
+
 ## Synthetic / external test sets (not real-world evidence)
 
 | Set | Sys | n | P | R | F1 [95% CI] | FPR | JSON ok | Grounded | Stage acc |

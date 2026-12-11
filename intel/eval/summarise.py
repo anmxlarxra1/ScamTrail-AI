@@ -87,6 +87,15 @@ def main() -> None:
                                            [r["positive"] for r in auth if r["language"] == lang])
                               for lang in ("en", "hinglish", "hi") if any(r["language"] == lang for r in auth)}
         out[s] = res
+    # M = classic ML component alone (p>=0.5), on the same real postings, from D's stored components (post-hoc, reporting only)
+    dpath = INTEL / "results/D_predictions.jsonl"
+    if dpath.exists():
+        drows = [json.loads(l) for l in open(dpath, encoding="utf-8") if '"T1_llm"' in l]
+        yt = [r["gold"]["is_scam"] for r in drows]; yp = [r["pred"]["classic_ml_positive"] for r in drows]
+        out["M"] = {"T1_llm": {**binary(yt, yp), "f1_ci95": bootstrap_ci(yt, yp)},
+                    "note": "classic TF-IDF+LR component alone (p>=0.5); post-hoc comparison on the same 291 real postings"}
+        out["D_vs_M"] = {"fraud_caught_only_by_C": sum(1 for r in drows if r["gold"]["is_scam"] and r["pred"]["c_positive"] and not r["pred"]["classic_ml_positive"]),
+                         "false_alarms_added_by_C": sum(1 for r in drows if not r["gold"]["is_scam"] and r["pred"]["c_positive"] and not r["pred"]["classic_ml_positive"])}
     rep = INTEL / "results/train_v2_report.json"
     if rep.exists():
         r = json.loads(rep.read_text())
@@ -108,6 +117,13 @@ def main() -> None:
                               f"{m['fpr']:.2f} | {m.get('json_valid', '-')} | {m.get('grounding_rate', '-')} | {m.get('stage_acc', '-')} |")
         md.append("")
     table([k for k in SETS if k in REAL], "Real-world data")
+    if "M" in out:
+        m = out["M"]["T1_llm"]; dv = out["D_vs_M"]
+        md.extend([f"**Fair component comparison (post-hoc, same 291 real postings):** classic ML alone F1 {m['f1']:.2f} {m['f1_ci95']} "
+                   f"(recall {m['recall']:.2f}, FPR {m['fpr']:.2f}). The hybrid D adds {dv['fraud_caught_only_by_C']} frauds caught only by the "
+                   f"trained LLM and {dv['false_alarms_added_by_C']} extra false alarm(s): on real postings the hybrid's gain over its classic "
+                   "component is small and within the confidence intervals. The trained LLM's measured value is on multilingual messages, "
+                   "chats, false-alarm reduction, evidence and stage.", ""])
     table([k for k in SETS if k not in REAL], "Synthetic / external test sets (not real-world evidence)")
     md.extend(["## Early warning (scam chats: flagged on the messages BEFORE the money/ID request)", "",
                "| Sys | chats | warned before payment | rate | mean lead (messages) | legit-prefix FPR |", "|---|---|---|---|---|---|"])

@@ -85,12 +85,12 @@ function Measured() {
     <section className="rule mx-auto max-w-6xl px-5 py-16">
       <p className="eyebrow">Measured, not claimed</p>
       <h2 className="mt-2 max-w-2xl text-3xl font-bold">Where today's checks fail, and what training has to fix</h2>
-      <p className="muted mt-2 max-w-2xl text-sm">Frozen test sets, built before any training data. EMSCAD rows are real postings; the chat and Hinglish sets are synthetic test conversations. <Link to="/model" className="underline">Full results and method</Link>.</p>
+      <p className="muted mt-2 max-w-2xl text-sm">Frozen test sets, built before any training data. EMSCAD rows are real postings; the chat and Hinglish sets are synthetic test conversations. <Link to="/model" className="underline">Full results and method</Link>. On real postings most of the deployed system's accuracy comes from the classic ML component (0.81 F1 alone); the Adaption-trained model adds multilingual and chat understanding, fewer false alarms and quoted evidence.</p>
       <div className="mt-6 overflow-x-auto">
         <table className="w-full min-w-[600px] text-sm">
           <thead><tr className="border-b border-ink/25 text-left dark:border-white/15">
             <th className="py-2 font-medium">Test</th><th className="py-2 text-right font-medium">Keyword + ML (original)</th>
-            <th className="py-2 text-right font-medium">Qwen3.5-4B (untrained)</th><th className="py-2 text-right font-medium">ScamTrail (Adaption-trained, deployed)</th></tr></thead>
+            <th className="py-2 text-right font-medium">Qwen3.5-4B (untrained)</th><th className="py-2 text-right font-medium">ScamTrail deployed (trained LLM + classic ML)</th></tr></thead>
           <tbody>{rows.map(([label, a, b, c]) => (
             <tr key={label} className="border-b border-paper-line dark:border-navy-700">
               <td className="py-2.5 pr-4">{label}</td>

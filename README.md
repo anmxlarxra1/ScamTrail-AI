@@ -3,7 +3,7 @@
 > **AI BuildFest 2026 submission: see [SUBMISSION.md](SUBMISSION.md) (ScamTrail, our Adaption-trained model built on top of this ScamShield app).**
 >
 > **ScamTrail quick start (Apple Silicon):** `./start.sh` once (installs), set up `intel/` per [CHECKPOINT.md](CHECKPOINT.md) §4, then `./start_demo.sh` and open http://localhost:5173.
-> Measured on real held-out job postings (EMSCAD): F1 **0.83** for ScamTrail vs 0.76 for the original classifier, at 2% vs 9% false positives; Hinglish/Hindi F1 1.00 vs 0.25. Details: [intel/results/RESULTS.md](intel/results/RESULTS.md).
+> Measured on 291 real held-out job postings (EMSCAD, grouped split): ScamTrail F1 **0.83** (2% false positives) vs **0.81** for its classic ML component alone and 0.76 for the original rules+ML app; on synthetic Hinglish/Hindi messages F1 1.00 vs 0.25. Adaption training itself raised the LLM's real-posting F1 from 0.19 to 0.40 and cut Hinglish false alarms from 10% to 0%. Details and limits: [intel/results/RESULTS.md](intel/results/RESULTS.md).
 
 > **Track 01 – AI for Trust & Security · PS 01: Intelligent Detection of Fraudulent Job & Internship Opportunities**
 >
