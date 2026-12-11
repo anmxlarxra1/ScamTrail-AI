@@ -1,9 +1,22 @@
 # ScamShield AI – Intelligent Job & Internship Fraud Detection System
 
-> **AI BuildFest 2026 submission: see [SUBMISSION.md](SUBMISSION.md) (ScamTrail, our Adaption-trained model built on top of this ScamShield app).**
->
-> **ScamTrail quick start (Apple Silicon):** `./start.sh` once (installs), set up `intel/` per [CHECKPOINT.md](CHECKPOINT.md) §4, then `./start_demo.sh` and open http://localhost:5173.
-> Measured on 291 real held-out job postings (EMSCAD, grouped split): ScamTrail F1 **0.83** (2% false positives) vs **0.81** for its classic ML component alone and 0.76 for the original rules+ML app; on synthetic Hinglish/Hindi messages F1 1.00 vs 0.25. Adaption training itself raised the LLM's real-posting F1 from 0.19 to 0.40 and cut Hinglish false alarms from 10% to 0%. Details and limits: [intel/results/RESULTS.md](intel/results/RESULTS.md).
+## For judges: ScamTrail (AI BuildFest 2026 · Track 01 · PS 01)
+
+**ScamTrail** catches fake jobs and internships *before the fee request*: paste a posting, a recruiter's WhatsApp chat or a screenshot (English, Hinglish, Hindi) and get a verdict, the scam-journey stage, red flags quoted word for word, and a safe next step. Built on this ScamShield app with our own Qwen3.5-4B LoRA trained with **Adaption** (Adaptive Data + Invent-a-Dataset + AutoScientist).
+
+| Look at | Where |
+|---|---|
+| 1:46 demo video (live model, captions) | [docs/demo/scamtrail_demo.webm](docs/demo/scamtrail_demo.webm) · script [docs/demo/DEMO_SCRIPT.md](docs/demo/DEMO_SCRIPT.md) |
+| Submission write-up (problem, Adaption use, results, limits) | [SUBMISSION.md](SUBMISSION.md) · Q&A [docs/SUBMISSION_KIT.md](docs/SUBMISSION_KIT.md) |
+| Measured results (frozen tests, generated) | [intel/results/RESULTS.md](intel/results/RESULTS.md) |
+| Code: model service / UI / training + eval | `backend/app/services/scamtrail.py` · `frontend/src/pages/ScamTrail.jsx` · `intel/` |
+
+**Honest headline (frozen tests):** on 291 real held-out postings (EMSCAD, grouped split) ScamTrail scores **F1 0.83 at 2% false positives**; its classic ML component alone scores 0.81 and the original app 0.76 (9% false positives). Adaption training raised the LLM's own real-posting F1 from 0.19 to 0.40 and cut Hinglish false alarms from 10% to 0%; on synthetic multilingual chats it warns before the money request in 83% of cases (original app 21%). Chat/Hinglish test sets are small and synthetic.
+
+**Run (Apple Silicon, ~3.5 GB free RAM):** `./start.sh` once, set up `intel/` as in [CHECKPOINT.md](CHECKPOINT.md) §4, then `./start_demo.sh` → http://localhost:5173. Other platforms: `intel/scripts/infer_transformers.py` (transformers + peft, untested here).
+
+---
+
 
 > **Track 01 – AI for Trust & Security · PS 01: Intelligent Detection of Fraudulent Job & Internship Opportunities**
 >
