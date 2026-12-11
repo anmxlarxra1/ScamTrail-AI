@@ -21,7 +21,7 @@ Individual contribution details will be added by the team. The original **ScamSh
 |---|---|
 | Live demo (served from the team's MacBook via a free ngrok tunnel: available only while that Mac is on and online; ngrok shows a notice page first, click "Visit Site") | https://boracic-jocelynn-netherward.ngrok-free.dev |
 | Trained model (Adaption AutoScientist LoRA) | https://huggingface.co/anmol-arora/ScamTrail-AI-LoRA |
-| 1:46 demo video (live model, captions) | [docs/demo/scamtrail_demo.mp4](docs/demo/scamtrail_demo.mp4) · script [docs/demo/DEMO_SCRIPT.md](docs/demo/DEMO_SCRIPT.md) |
+| 2:04 narrated demo video (live model, captions, team + links) | [docs/demo/scamtrail_demo_final.mp4](docs/demo/scamtrail_demo_final.mp4) (fallback: [scamtrail_demo.mp4](docs/demo/scamtrail_demo.mp4)) · script [docs/demo/DEMO_SCRIPT.md](docs/demo/DEMO_SCRIPT.md) |
 | Submission write-up (problem, Adaption use, results, limits) | [SUBMISSION.md](SUBMISSION.md) · Q&A [docs/SUBMISSION_KIT.md](docs/SUBMISSION_KIT.md) |
 | Measured results (frozen tests, generated) | [intel/results/RESULTS.md](intel/results/RESULTS.md) |
 | Code: model service / UI / training + eval | `backend/app/services/scamtrail.py` · `frontend/src/pages/ScamTrail.jsx` · `intel/` |
