@@ -97,3 +97,4 @@ def test_candidate_question_does_not_trigger_fee_rule(api, monkeypatch):
     chat = "[Recruiter]: You cleared two interviews, offer attached.\n[Candidate]: Is there any joining fee?\n[Recruiter]: No fee at all."
     d = api.post("/api/scamtrail/analyze", json={"artifact_type": "chat", "text": chat}).json()
     assert d["verdict"] == "likely_legit" and not d["rule_floor"]["applied"]
+    assert d["next_step_warning"] == ""  # no scam-stage warning for a legitimate verdict

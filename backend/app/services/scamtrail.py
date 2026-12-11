@@ -132,7 +132,8 @@ def analyze(artifact_type: str, text: str) -> dict:
         "model_verdict": clean.get("verdict"),
         "risk_score": risk,
         "stage": clean.get("stage"),
-        "next_step_warning": NEXT_STEP.get(clean.get("stage"), ""),
+        # Stage-based "what usually comes next" only makes sense when the conversation looks like a scam.
+        "next_step_warning": NEXT_STEP.get(clean.get("stage"), "") if verdict in ("likely_scam", "suspicious") else "",
         "tactics": clean["tactics"],
         "evidence_dropped_ungrounded": dropped,
         "scam_family": clean.get("scam_family"),
