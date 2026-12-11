@@ -105,7 +105,7 @@ export default function Dashboard() {
               </div>
             </Card>
 
-            <Card className="lg:col-span-2">
+            <Card className="min-w-0 lg:col-span-2">
               <SectionTitle icon={Activity} title="Weekly scanning activity" subtitle="Analyses per day over the last 7 days" />
               {loading ? <Skeleton className="h-64" /> : (
                 <div className="h-64">
@@ -131,7 +131,7 @@ export default function Dashboard() {
           </div>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-5">
-            <Card className="lg:col-span-3">
+            <Card className="min-w-0 lg:col-span-3">
               <SectionTitle icon={FileSearch} title="Recent analyses"
                 action={<Link to="/history" className="text-sm font-semibold text-brand-purple hover:underline">View all</Link>} />
               {loading ? <div className="space-y-2">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-12" />)}</div> : (
@@ -143,7 +143,7 @@ export default function Dashboard() {
                         <p className="truncate text-sm font-medium text-slate-900 dark:text-white">{a.job_title || "Untitled posting"}</p>
                         <p className="muted truncate text-xs">{a.company_name || "Unknown company"} · {formatDate(a.created_at)} · {a.indicator_count} signs</p>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex shrink-0 items-center gap-2">
                         <RiskBadge level={a.risk_level} score={a.risk_score} />
                         <ArrowRight className="muted h-4 w-4" />
                       </div>
@@ -153,7 +153,7 @@ export default function Dashboard() {
               )}
             </Card>
 
-            <Card className="lg:col-span-2">
+            <Card className="min-w-0 lg:col-span-2">
               <SectionTitle icon={AlertTriangle} title="Most common fraud indicators" />
               {loading ? <Skeleton className="h-64" /> : data.top_indicators.length === 0 ? (
                 <EmptyState title="No indicators yet" message="Warning signs will appear here once detected." />

@@ -3,6 +3,12 @@
 Deadline: **12 Dec 2026, 12:00 IST** (AI BuildFest 2026, Track 01 / PS 01). Branch `scamtrail` = all hackathon work; `main` = untouched teammate baseline (`d58c450`).
 Backup: private GitHub repo `anmxlarxra1/scamtrail` (both branches).
 
+## 0a. FINAL STATE (11 Dec)
+- Final frozen-test eval DONE (522/522). Deployed system = hybrid D. Real EMSCAD F1: A 0.76, B 0.19, C 0.40, D 0.83 (FPR A 9%, D 2%).
+- Audit done in Chrome: 4 live cases (EN scam, Hindi scam, legit offer, ambiguous) correct; OCR works; 10 routes x desktop/mobile clean.
+- Fixed today: rule floor ignored candidate's own question; dashboard mobile overflow; demo-data labelling.
+- Remaining manual steps: record demo video, decide repo access for judges, optional ngrok link, submit on Unstop.
+
 ## 0. Update 11 Dec morning
 - Final C test eval resumed (skips finished items). When done: `backend/.venv/bin/python intel/eval/hybrid_test.py` then `intel/.venv/bin/python -I intel/eval/summarise.py`.
 - FINDING: dev EMSCAD recall 0.62 was inflated by one 20-posting template group; per-group dev recall C 0.35 vs B 0.13.

@@ -3,6 +3,8 @@
 A = existing ScamShield (TF-IDF+LR retrained on grouped split + rules). B = Qwen3.5-4B, no training. C = Qwen3.5-4B + Adaption AutoScientist LoRA (Run 2). D = hybrid fixed on dev: C OR classic ML p>=0.5. Same inputs; B/C share prompt, greedy decoding and parser.
 Positive = likely_scam or suspicious. 95% CIs: 1,000x bootstrap. Synthetic sets are small: read CIs.
 
+**Method notes.** Test sets were frozen and hashed before any training data existed and never sent to Adaption. Selection used dev data only: Run 1 and Run 2 tied on the pre-set rules; a lower-FPR tie-break (added after the tie, decided by one posting) chose Run 2. Dev EMSCAD recall (0.62) was inflated by one 20-posting template group; counted one posting per group it was 0.35 (C) vs 0.13 (B). Because C alone trailed the classic model on real postings in dev, hybrid D (C OR classic ML p>=0.5) was fixed on dev (commit 0e083c7) before the final C test numbers, then applied once. Leakage audit: 0 exact copies of test items in training; 6 real test postings have a training neighbour with Jaccard >= 0.5, so a sensitivity row excludes them.
+
 ## Real-world data
 
 | Set | Sys | n | P | R | F1 [95% CI] | FPR | JSON ok | Grounded | Stage acc |

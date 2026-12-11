@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import time
 
 import httpx
@@ -79,7 +80,13 @@ def _classic_probability(text: str) -> float | None:
         return None
 
 
+_CANDIDATE_LINE = re.compile(r"^\s*\[(candidate|me|you)\]\s*:", re.IGNORECASE)
+
+
 def _rule_floor(text: str) -> list[dict]:
+    # Only the other side's words can show a payment/ID demand: ignore the job seeker's own lines
+    # (e.g. "[Candidate]: Is there any joining fee?" must not trigger the fee rule).
+    text = "\n".join(l for l in text.splitlines() if not _CANDIDATE_LINE.match(l))
     matches = get_engine().evaluate(PostingInput(full_text=text))
     return [{"rule_id": m.rule_id, "name": m.rule_name, "category": m.category, "matched_text": m.matched_text}
             for m in matches if m.category in FLOOR_CATEGORIES]

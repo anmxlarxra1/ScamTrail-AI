@@ -1,6 +1,9 @@
 # ScamShield AI – Intelligent Job & Internship Fraud Detection System
 
 > **AI BuildFest 2026 submission: see [SUBMISSION.md](SUBMISSION.md) (ScamTrail, our Adaption-trained model built on top of this ScamShield app).**
+>
+> **ScamTrail quick start (Apple Silicon):** `./start.sh` once (installs), set up `intel/` per [CHECKPOINT.md](CHECKPOINT.md) §4, then `./start_demo.sh` and open http://localhost:5173.
+> Measured on real held-out job postings (EMSCAD): F1 **0.83** for ScamTrail vs 0.76 for the original classifier, at 2% vs 9% false positives; Hinglish/Hindi F1 1.00 vs 0.25. Details: [intel/results/RESULTS.md](intel/results/RESULTS.md).
 
 > **Track 01 – AI for Trust & Security · PS 01: Intelligent Detection of Fraudulent Job & Internship Opportunities**
 >

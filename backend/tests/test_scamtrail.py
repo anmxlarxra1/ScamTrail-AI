@@ -88,3 +88,12 @@ def test_classic_model_raises_legit(api, monkeypatch):
     monkeypatch.setattr(scamtrail, "_classic_probability", lambda t: 0.9)
     d = api.post("/api/scamtrail/analyze", json={"artifact_type": "job_post", "text": "Administrative assistant, apply via the link below for fast hiring"}).json()
     assert d["verdict"] == "suspicious" and d["classic_model"]["raised_verdict"] and d["model_verdict"] == "likely_legit"
+
+
+def test_candidate_question_does_not_trigger_fee_rule(api, monkeypatch):
+    legit = dict(GOOD, verdict="likely_legit", risk_score=8, tactics=[], scam_family="none", stage="offer")
+    monkeypatch.setattr(scamtrail, "_call_model", lambda p: json.dumps(legit))
+    monkeypatch.setattr(scamtrail, "_classic_probability", lambda t: 0.1)
+    chat = "[Recruiter]: You cleared two interviews, offer attached.\n[Candidate]: Is there any joining fee?\n[Recruiter]: No fee at all."
+    d = api.post("/api/scamtrail/analyze", json={"artifact_type": "chat", "text": chat}).json()
+    assert d["verdict"] == "likely_legit" and not d["rule_floor"]["applied"]

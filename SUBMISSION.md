@@ -32,18 +32,25 @@ Every paid call was preceded by `estimate=True` and logged in `intel/results/cre
 - **Frozen tests created and hashed before any training data existed** (`intel/data/test/SHA256SUMS`), never uploaded to Adaption, never used for tuning. Model selection uses dev data only (`intel/eval/select_model.py`, rules fixed in advance).
 - **Real vs synthetic results are reported separately.** The real-world headline is EMSCAD postings with a leakage-safe grouped split.
 
-## 5. Results (measured; `intel/results/RESULTS.md`)
-A = original ScamShield (TF-IDF+LR retrained on a grouped split, plus rules). B = Qwen3.5-4B untrained. C = Qwen3.5-4B + Adaption LoRA (selected on dev).
+## 5. Results (measured once on frozen tests; full tables: `intel/results/RESULTS.md`)
+A = original ScamShield (TF-IDF+LR retrained on a grouped split, plus rules). B = Qwen3.5-4B untrained. C = Qwen3.5-4B + Adaption LoRA (Run 2, selected on dev). **D = deployed ScamTrail = C OR classic model (p≥0.5), fixed on dev before the final C test numbers.**
 
-| Frozen test | A | B | C |
-|---|---|---|---|
-| **Real EMSCAD postings: F1 / recall / FPR** | 0.76 / 0.80 / 0.09 | 0.19 / 0.11 / 0.00 | _pending_ |
-| Hinglish + Hindi (authored) F1 | 0.25 | 0.97 | _pending_ |
-| Unseen scam family (task scams) F1 | 0.67 | 1.00 | _pending_ |
-| Warned before the money request (scam chats) | 21% | 83% | _pending_ |
-| Valid JSON / grounded evidence | n/a | 99.7% / 96% | _pending_ |
+| Frozen test | A | B | C | **D (deployed)** |
+|---|---|---|---|---|
+| **Real EMSCAD postings: F1 [95% CI]** | 0.76 [0.68–0.84] | 0.19 [0.07–0.31] | 0.40 [0.25–0.53] | **0.83 [0.75–0.90]** |
+| Real postings: recall / FPR | 0.80 / 9% | 0.11 / 0% | 0.26 / 1% | **0.76 / 2%** |
+| Real postings minus 6 with near-duplicates in training (sensitivity) | 0.75 | 0.20 | 0.42 | **0.83** |
+| English recruitment messages F1 (synthetic, n=26) | 0.84 | 0.93 | 1.00 | 1.00 |
+| Hinglish + Hindi F1 / FPR (synthetic, n=24) | 0.25 / 0% | 0.97 / 10% | **1.00 / 0%** | 1.00 / 0% |
+| Unseen scam family (task scams) F1 (synthetic, n=8) | 0.67 | 1.00 | 1.00 | 1.00 |
+| Third-party code-mixed set F1 / FPR (n=159) | 0.40 / 11% | 0.78 / 32% | 0.75 / **14%** | 0.76 / 17% |
+| Warned before the money request (24 scam chats) | 21% | 83% | 83% | 83% |
+| False alarms on legitimate chat prefixes | 5% | 9.5% | **4.8%** | 4.8% |
+| Valid JSON / grounded evidence (real postings) | – | 99.7% / 96% | 99.7% / **98.5%** | – |
 
-**Finding that motivated training:** the untrained LLM is excellent on chats and Hinglish but misses almost all *real* fraudulent postings (recall 0.11). The classic classifier catches them but fails on Hinglish (recall 0.14). Training targets real-posting fraud while preserving the LLM's multilingual and early-warning strengths.
+**What Adaption training changed (C vs the same model untrained, B):** real-posting F1 0.19 → 0.40; Hinglish false alarms 10% → 0%; third-party false alarms 32% → 14%; false alarms on legitimate chat prefixes halved; evidence grounding 96% → 98.5%; stage accuracy up on 3 of 4 authored sets. **Honest limit:** C alone still misses most real postings (recall 0.26), so the product combines it with the classic classifier (D): best real-posting F1 (0.83) at a 2% false-positive rate, while keeping the LLM's Hinglish, chat and early-warning behaviour.
+
+**Selection and integrity notes.** Run 1 and Run 2 tied on the pre-set dev rules; a lower-FPR tie-break (added after the tie, decided by one posting) chose Run 2. Dev recall (0.62) turned out to be inflated by one 20-posting template group; counted one posting per group it was 0.35 (C) vs 0.13 (B). The hybrid was chosen on dev (commit `0e083c7`) before the final C test numbers existed. No tuning on test data.
 
 ## 6. Architecture
 ```mermaid
@@ -52,7 +59,8 @@ flowchart LR
   UI --> API[FastAPI /api/scamtrail/analyze]
   API --> M[Qwen3.5-4B + Adaption LoRA\nmlx_lm.server :8080]
   API --> G[Grounding check:\ndrop quotes not in input]
-  API --> R[Rule-engine safety floor\npayment/identity => at least suspicious]
+  API --> R[Rule-engine safety floor\npayment/identity in recruiter lines => at least suspicious]
+  API --> K[Classic TF-IDF+LR model\np>=0.5 => at least suspicious (hybrid D)]
   API --> N[Stage -> next-step guidance\ndeterministic table]
   UI --> A0[/api/analyze: original ScamShield\nfor side-by-side/]
   subgraph Adaption
@@ -67,11 +75,11 @@ flowchart LR
 ```
 ./start.sh                                      # original ScamShield (unchanged)
 cd intel && python3.13 -m venv .venv && .venv/bin/pip install -r requirements.txt   # model tooling
-API_PORT=8001 ./start_demo.sh                   # model server + backend + UI -> http://localhost:5173/scamtrail
-PUBLIC=1 API_PORT=8001 ./start_demo.sh          # single-origin build for a tunnel (history/delete disabled); then: ngrok http 5173
+./start_demo.sh                                 # model server + backend + UI -> http://localhost:5173 (free ports chosen automatically)
+PUBLIC=1 ./start_demo.sh                        # single-origin build for a tunnel (visitor text never stored, deletes disabled); then: ngrok http 5173
 ```
 **Zero-cost hosting, as checked:** Adaption's inference API serves only its own catalogue models (9 hosted models); our fine-tuned LoRA cannot be hosted there. Options: (1) **tunnel from the demo Mac** (`PUBLIC=1 ./start_demo.sh` then `ngrok http 5173`): free, real model, needs the Mac running; (2) Hugging Face Spaces free CPU with a 4-bit GGUF of the merged model: free but about 60-90 s per analysis; (3) recorded video as a fallback. Recommended: (1) during judging plus (3).
-Requires Apple Silicon (MLX). The 4-bit model needs about 3.2 GB of memory and runs at about 27 tokens/s on a MacBook Air M4 (8-12 s per analysis).
+Requires Apple Silicon (MLX). The 4-bit model needs about 3.2 GB of memory and runs at about 27 tokens/s on a MacBook Air M4 (measured 7-15 s per analysis in the browser; the shared prompt is already cached, the time is output generation).
 
 ## 8. What existed before vs what we built
 **Pre-existing (teammate's ScamShield, commit `d58c450`):** React/FastAPI app, TF-IDF+LR model, 20-rule engine, history/PDF/CSV, dashboard.
@@ -83,20 +91,25 @@ Requires Apple Silicon (MLX). The 4-bit model needs about 3.2 GB of memory and r
 - EMSCAD is US/UK 2012-14 data; Indian real-world postings are covered only by synthetic and localised rows.
 - No company-registry or domain verification. Company names and domains are explicitly marked "not verified".
 - Local MLX inference: judges need the hosted tunnel or the recorded video.
+- The trained model alone (C) has low recall on real postings (0.26); the deployed hybrid relies on the classic classifier for that.
+- Test sets for chats/Hinglish are small (n = 8-26): several systems score 1.00 there, so they cannot separate B, C and D.
+- Dashboard/History/Analytics show the 37 synthetic Demo-Mode records, labelled as such in the UI.
 
 ## 10. Demo script (3 min)
 1. **Hook (20 s):** "Most job-scam money is lost in the chat, not the posting." Paste the Hinglish WhatsApp sample into the original analyser: **LOW**.
 2. **ScamTrail (60 s):** same chat → **Replay** → the first warning lights up *before* the "verification charge 1800" line; the stage bar shows the step reached; quotes are highlighted; safe next step shown.
 3. **Fair check (25 s):** "Genuine startup offer" sample → likely legitimate (no false alarm).
 4. **Screenshot (20 s):** upload a WhatsApp screenshot → text extracted → analysed.
-5. **Proof (45 s):** results panel: A vs B vs C on real postings, Hinglish and early warning; "selected on dev, tested once on frozen sets."
+5. **Proof (45 s):** Model & evidence page: real postings F1 0.76 (original) → 0.83 (ScamTrail) at 2% false positives; Hinglish 0.25 → 1.00; early warning 21% → 83%; "selected on dev, tested once on frozen sets."
 6. **Adaption (10 s):** Adaptive Data on real postings + Invent for missing data + AutoScientist, 123 credits.
 
 ## 11. Pitch outline
 Problem (₹ lost in chats; 42% of Indian WhatsApp users received fake offers, LocalCircles) → why tools fail (posting-only, English-only, opaque) → ScamTrail demo → measured results → Adaption pipeline → users (students, placement cells, job boards via API) → limits and next steps (real-chat data partnerships with college placement cells, a WhatsApp forward bot).
 
 ## 12. Judge Q&A
-- **"Isn't this an LLM wrapper?"** No. The model is our own LoRA trained with AutoScientist on data we built. The untrained model (B) is measured separately and fails on real postings.
+- **"Isn't this an LLM wrapper?"** No. The model is our own LoRA trained with AutoScientist on data we built. The untrained model (B) is measured separately: real-posting F1 0.19 vs 0.40 after training.
+- **"Why a hybrid?"** Measured on dev: the LLM catches chats, Hinglish and early signals; the classic classifier catches real postings. Combined (decided on dev, tested once): F1 0.83 vs 0.76 for the classic model alone, with false positives down from 9% to 2%.
+- **"Did you tune on the test?"** No. Rules and the hybrid were committed before the final test run (git history shows the times). We also report what went wrong: dev recall was inflated by template duplicates, and the Run 1/Run 2 tie-break was added after the tie.
 - **"Synthetic test leakage?"** Tests were frozen and hashed first, never uploaded, MinHash-filtered against all training rows; one scam family (task scams) was entirely held out; real EMSCAD results are reported separately.
 - **"False positives?"** FPR is reported on real genuine postings and on hard-negative chats; "not enough information" avoids accusing on thin evidence.
 - **"Hallucinated reasons?"** Quotes are checked server-side and dropped if not verbatim; the UI states how many were hidden.
@@ -104,9 +117,10 @@ Problem (₹ lost in chats; 42% of Indian WhatsApp users received fake offers, L
 - **"Cost?"** 123 Adaption credits for data; training free with the event voucher; inference runs locally at about 3 GB.
 
 ## 13. Submission checklist
-- [ ] C evaluated on frozen tests; tables in sections 5 and 12 filled from `intel/results/RESULTS.md`
+- [x] C and D evaluated once on frozen tests; section 5 filled from `intel/results/RESULTS.md`
 - [ ] Demo video (backup) recorded
 - [ ] Public tunnel URL tested (optional)
-- [ ] Repo pushed with this file, README pointer and CHECKPOINT.md
+- [x] Repo pushed (private `anmxlarxra1/scamtrail`) with this file, README pointer and CHECKPOINT.md
+- [ ] Make the repo accessible to judges (share access or make public: your decision)
 - [ ] Team details and project title on Unstop
 - [ ] Optional: publish the dataset or adapter on Hugging Face (licence check: exclude EMSCAD-derived rows if unclear)
