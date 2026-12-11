@@ -3,6 +3,14 @@
 Deadline: **12 Dec 2026, 12:00 IST** (AI BuildFest 2026, Track 01 / PS 01). Branch `scamtrail` = all hackathon work; `main` = untouched teammate baseline (`d58c450`).
 Backup: private GitHub repo `anmxlarxra1/scamtrail` (both branches).
 
+## 00. FINAL UPGRADE (11 Dec, ~10:25-11:30 IST)
+- Backups: branch `backup/stable-2026-12-11` + tag `v1.0-stable` (0e1b7ab). Work on `feature/scamtrail-final-upgrade`, promoted to `scamtrail`, tag `v1.1-final`.
+- Fair comparison (post-hoc): classic ML alone F1 0.81 on the same 291 real postings; hybrid 0.83 (+3 frauds by the LLM, +1 false alarm). Claims corrected in README/SUBMISSION/UI.
+- No Run 3 (root cause + time); no threshold re-tuning (no independent real fraud holdout left).
+- Product: Classic tools nav group, loading timer, next-step warning only for scam verdicts, WCAG AA on ScamTrail pages.
+- Demo video docs/demo/scamtrail_demo.webm; submission kit docs/SUBMISSION_KIT.md; HF card drafts docs/huggingface/ (NOT published).
+- Checkpoint helper: `scripts/checkpoint.sh "msg"` (or `--loop 900 150`).
+
 ## 0a. FINAL STATE (11 Dec)
 - Final frozen-test eval DONE (522/522). Deployed system = hybrid D. Real EMSCAD F1: A 0.76, B 0.19, C 0.40, D 0.83 (FPR A 9%, D 2%).
 - Audit done in Chrome: 4 live cases (EN scam, Hindi scam, legit offer, ambiguous) correct; OCR works; 10 routes x desktop/mobile clean.

@@ -95,6 +95,8 @@ Requires Apple Silicon (MLX). The 4-bit model needs about 3.2 GB of memory and r
 - The trained model alone (C) has low recall on real postings (0.26); the deployed hybrid relies on the classic classifier for that.
 - Test sets for chats/Hinglish are small (n = 8-26): several systems score 1.00 there, so they cannot separate B, C and D.
 - Dashboard/History/Analytics show the 37 synthetic Demo-Mode records, labelled as such in the UI.
+- Accessibility: ScamTrail pages (landing, analysis, Model & evidence) pass an automated WCAG 2 AA audit (axe-core, 0 violations); the inherited classic pages still have contrast issues (History) and unlabelled chart shapes (Dashboard).
+- Run 3 was not attempted: the root cause (verbatim-quote format vs quote-less real frauds) would not be fixed by more of the same data, and it did not fit the time budget with proper validation. No independent real fraud holdout remains for re-tuning the hybrid threshold, so it stays at the pre-declared 0.5.
 
 ## 10. Demo script (3 min)
 1. **Hook (20 s):** "Most job-scam money is lost in the chat, not the posting." Paste the Hinglish WhatsApp sample into the original analyser: **LOW**.
@@ -118,8 +120,9 @@ Problem (₹ lost in chats; 42% of Indian WhatsApp users received fake offers, L
 - **"Cost?"** 123 Adaption credits for data; training free with the event voucher; inference runs locally at about 3 GB.
 
 ## 13. Submission checklist
+- [x] Demo video: `docs/demo/scamtrail_demo.webm` (1:46, live model, captions; voice-over script in `docs/demo/DEMO_SCRIPT.md`)
+- [x] Unstop text + 20 judge Q&A: `docs/SUBMISSION_KIT.md`
 - [x] C and D evaluated once on frozen tests; section 5 filled from `intel/results/RESULTS.md`
-- [ ] Demo video (backup) recorded
 - [ ] Public tunnel URL tested (optional)
 - [x] Repo pushed (private `anmxlarxra1/scamtrail`) with this file, README pointer and CHECKPOINT.md
 - [ ] Make the repo accessible to judges (share access or make public: your decision)

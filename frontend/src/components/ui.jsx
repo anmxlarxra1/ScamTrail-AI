@@ -58,7 +58,7 @@ export function RiskBadge({ level, score }) {
     <span className={`chip ${s.chip}`}>
       <span className="h-1.5 w-1.5 rounded-full" style={{ background: s.color }} />
       {level}
-      {score !== undefined && <span className="opacity-70">· {score}</span>}
+      {score !== undefined && <span>· {score}</span>}
     </span>
   );
 }

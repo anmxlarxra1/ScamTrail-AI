@@ -12,25 +12,25 @@ export function levelForScore(score) {
 export const LEVEL_STYLES = {
   LOW: {
     color: "#1e7a55",
-    chip: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/20",
+    chip: "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 ring-1 ring-emerald-500/20",
     label: "Low risk",
   },
   MEDIUM: {
     color: "#e8a317",
-    chip: "bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/20",
+    chip: "bg-amber-500/10 text-amber-900 dark:text-amber-300 ring-1 ring-amber-500/20",
     label: "Medium risk",
   },
   HIGH: {
     color: "#c8372d",
-    chip: "bg-rose-500/10 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/20",
+    chip: "bg-rose-500/10 text-rose-800 dark:text-rose-300 ring-1 ring-rose-500/20",
     label: "High risk",
   },
 };
 
 export const SEVERITY_STYLES = {
-  CRITICAL: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
+  CRITICAL: "bg-rose-500/15 text-rose-800 dark:text-rose-300",
   HIGH: "bg-orange-500/15 text-orange-600 dark:text-orange-400",
-  MEDIUM: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+  MEDIUM: "bg-amber-500/15 text-amber-900 dark:text-amber-300",
   LOW: "bg-sky-500/15 text-sky-600 dark:text-sky-400",
 };
 

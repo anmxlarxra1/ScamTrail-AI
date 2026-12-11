@@ -125,7 +125,7 @@ export function RiskMeter({ score }) {
     <div aria-label={`Risk ${score} out of 100`}>
       <div className="flex items-baseline justify-between">
         <span className="eyebrow">Risk</span>
-        <span className="font-display text-2xl font-bold tabular-nums">{score}<span className="text-sm font-normal opacity-50">/100</span></span>
+        <span className="font-display text-2xl font-bold tabular-nums">{score}<span className="text-sm font-normal opacity-80">/100</span></span>
       </div>
       <div className="mt-1 grid h-2 grid-cols-10 gap-0.5">
         {Array.from({ length: 10 }, (_, i) => (

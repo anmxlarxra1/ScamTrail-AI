@@ -201,7 +201,7 @@ export default function ScamTrail() {
             <div className="p-6">
               <p className="eyebrow">Assessment</p>
               <p className="mt-3 text-sm text-ink/70 dark:text-white/65">Paste something and press <strong>Analyse</strong>. For chats, <strong>Replay</strong> shows the verdict after each message, so you can see whether the warning comes before the money request.</p>
-              <div className="mt-5 opacity-60"><StageTrail stage={null} /></div>
+              <div className="mt-5"><StageTrail stage={null} /></div>
             </div>
           )}
           {busy && !result && (
