@@ -2,11 +2,24 @@
 
 ## For judges: ScamTrail (AI BuildFest 2026 · Track 01 · PS 01)
 
+Public repository: https://github.com/anmxlarxra1/ScamTrail-AI
+
+### Team & Contributors: chitkaraguysss
+
+| Member | Role | GitHub |
+|---|---|---|
+| Bhanvi Gandhi | Team Leader | – |
+| Anmol Arora | Team Member | [@anmxlarxra1](https://github.com/anmxlarxra1) |
+| Jaskirat Singh | Team Member | – |
+
+Individual contribution details will be added by the team. The original **ScamShield AI** application (React/FastAPI app, TF-IDF + Logistic Regression model, 20-rule engine, history/PDF/CSV, dashboard) is preserved in the first commit and acknowledged as the base of this project; ScamTrail (the Adaption-trained model, evaluation, and the early-warning UI) was built on top of it during the hackathon. Commit authorship reflects who committed the code, not the full division of work.
+
+
 **ScamTrail** catches fake jobs and internships *before the fee request*: paste a posting, a recruiter's WhatsApp chat or a screenshot (English, Hinglish, Hindi) and get a verdict, the scam-journey stage, red flags quoted word for word, and a safe next step. Built on this ScamShield app with our own Qwen3.5-4B LoRA trained with **Adaption** (Adaptive Data + Invent-a-Dataset + AutoScientist).
 
 | Look at | Where |
 |---|---|
-| Live demo (while the team's Mac is online) | https://boracic-jocelynn-netherward.ngrok-free.dev |
+| Live demo (served from the team's MacBook via a free ngrok tunnel: available only while that Mac is on and online; ngrok shows a notice page first, click "Visit Site") | https://boracic-jocelynn-netherward.ngrok-free.dev |
 | Trained model (Adaption AutoScientist LoRA) | https://huggingface.co/anmol-arora/ScamTrail-AI-LoRA |
 | 1:46 demo video (live model, captions) | [docs/demo/scamtrail_demo.mp4](docs/demo/scamtrail_demo.mp4) · script [docs/demo/DEMO_SCRIPT.md](docs/demo/DEMO_SCRIPT.md) |
 | Submission write-up (problem, Adaption use, results, limits) | [SUBMISSION.md](SUBMISSION.md) · Q&A [docs/SUBMISSION_KIT.md](docs/SUBMISSION_KIT.md) |

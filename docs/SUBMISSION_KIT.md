@@ -10,9 +10,10 @@ All numbers come from `intel/results/RESULTS.md` (frozen tests, scored once). Sy
 **Adaption:** Adaptive Data turned 971 real EMSCAD postings into training examples (part localised to India/Hindi); Invent-a-Dataset generated targeted chats, hard negatives, ambiguous and Hinglish examples; AutoScientist fine-tuned Qwen3.5-4B (2 runs, LoRA). 123 credits for data; training free (event voucher).
 **Results (frozen tests):** 291 real postings: F1 0.83 at 2% false positives (classic ML component alone 0.81; original app 0.76 at 9%). Adaption training raised the LLM's real-posting F1 0.19 → 0.40 and cut Hinglish false alarms 10% → 0%. Synthetic chats: warning before the money request in 83% (original app 21%). Evidence quotes verified 98.5%.
 **Links:**
+- Source repository: https://github.com/anmxlarxra1/ScamTrail-AI
 - Live demo: https://boracic-jocelynn-netherward.ngrok-free.dev (free ngrok tunnel to the team's MacBook: available only while it is on; click "Visit Site" on ngrok's notice page)
 - Trained model (LoRA + card): https://huggingface.co/anmol-arora/ScamTrail-AI-LoRA
-- Demo video: `docs/demo/scamtrail_demo.mp4` (upload to YouTube and paste the link)
+- Demo video: `docs/demo/scamtrail_demo.mp4` in the repo (YouTube link: add after upload)
 - Evidence: `SUBMISSION.md`, `intel/results/RESULTS.md`, Model & evidence page (`/model`)
 
 ## 20 judge questions
