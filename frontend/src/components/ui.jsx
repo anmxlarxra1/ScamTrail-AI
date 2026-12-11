@@ -126,3 +126,19 @@ export function StatCard({ icon: Icon, label, value, hint, accent = "#b97f0a", l
 export function Spinner({ className = "h-4 w-4" }) {
   return <span className={`inline-block animate-spin rounded-full border-2 border-current border-t-transparent ${className}`} />;
 }
+
+/** Shown on Dashboard/Analytics: says how much of the stored data is synthetic demo examples. */
+export function DataProvenance({ total, demo }) {
+  if (total == null) return null;
+  if (!total) return <p className="eyebrow">No analyses stored yet</p>;
+  const allDemo = demo >= total;
+  return (
+    <p role="note" className={`rounded-sm border-l-4 px-3 py-2 text-sm ${demo ? "border-trail bg-trail/10" : "border-safe bg-safe/[0.08]"}`}>
+      {allDemo
+        ? <>All {total} records here are <strong>synthetic demonstration examples</strong> (Demo Mode), not real user analyses. Charts show how the dashboard works, not real-world fraud rates.</>
+        : demo
+          ? <>{demo} of {total} records are synthetic demonstration examples; the rest were analysed on this installation.</>
+          : <>All {total} records were analysed on this installation.</>}
+    </p>
+  );
+}

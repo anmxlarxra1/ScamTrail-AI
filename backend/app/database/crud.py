@@ -227,8 +227,10 @@ def dashboard_stats(db: Session) -> dict:
     avg = db.scalar(select(func.avg(JobAnalysis.risk_score)))
     recent, _ = list_history(db, page=1, page_size=6)
     weekly = _daily(db, 7)
+    demo = db.scalar(select(func.count()).select_from(JobAnalysis).where(JobAnalysis.scan_type == "demo")) or 0
     return {
         "total_analyzed": total,
+        "demo_records": int(demo),  # synthetic Demo-Mode examples, not real user analyses
         "high_risk": counts["HIGH"],
         "medium_risk": counts["MEDIUM"],
         "low_risk": counts["LOW"],

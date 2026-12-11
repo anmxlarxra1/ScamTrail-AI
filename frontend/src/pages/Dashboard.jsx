@@ -6,7 +6,7 @@ import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { useEffect, useState } from "react";
-import { Card, EmptyState, ErrorState, PageHeader, RiskBadge, SectionTitle, Skeleton, StatCard, Spinner } from "../components/ui";
+import { Card, EmptyState, ErrorState, DataProvenance, PageHeader, RiskBadge, SectionTitle, Skeleton, StatCard, Spinner } from "../components/ui";
 import { useApi } from "../hooks/useApi";
 import { useToast } from "../components/Toast";
 import { api } from "../services/api";
@@ -55,12 +55,13 @@ export default function Dashboard() {
     <div className="animate-fade-up">
       <PageHeader
         title="Security Dashboard"
-        subtitle="Live overview of every posting analysed on this installation. All figures come from the database."
+        subtitle="Overview of postings stored on this installation (classic analyzer). Figures come from the database; see the note below for what they contain."
         actions={<>
           <DemoLoader onLoaded={reload} />
           <Link to="/analyze" className="btn-primary"><ScanSearch className="h-4 w-4" /> Quick analyze</Link>
         </>}
       />
+      <div className="mb-5"><DataProvenance total={data?.total_analyzed} demo={data?.demo_records} /></div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard loading={loading} icon={FileSearch} label="Postings analysed" value={data?.total_analyzed ?? 0}

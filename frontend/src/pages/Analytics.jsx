@@ -3,7 +3,7 @@ import { BarChart3, Building2, CalendarRange, PieChart as PieIcon, Sigma, Trendi
 import {
   Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
-import { Card, EmptyState, ErrorState, PageHeader, SectionTitle, Skeleton } from "../components/ui";
+import { Card, DataProvenance, EmptyState, ErrorState, PageHeader, SectionTitle, Skeleton } from "../components/ui";
 import { DemoLoader, axisProps, tooltipStyle } from "./Dashboard";
 import { useApi } from "../hooks/useApi";
 import { api } from "../services/api";
@@ -23,6 +23,7 @@ function ChartCard({ icon, title, subtitle, children, className = "", loading, h
 export default function Analytics() {
   const [days, setDays] = useState(30);
   const { data, error, loading, reload } = useApi((o) => api.analytics(days, o), [days]);
+  const { data: stats } = useApi((o) => api.dashboard(o));
 
   if (error) return <ErrorState error={error} onRetry={reload} />;
   const daily = (data?.daily_trends || []).map((d) => ({ ...d, day: shortDate(d.date) }));
@@ -30,13 +31,14 @@ export default function Analytics() {
 
   return (
     <div className="animate-fade-up">
-      <PageHeader title="Analytics" subtitle="Charts built from the analyses stored in your database, with no sample or placeholder data."
+      <PageHeader title="Analytics" subtitle="Charts built from the analyses stored in your database. Check the note below for how much of it is demonstration data."
         actions={<>
           <select className="input w-40" value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Time range">
             <option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option>
           </select>
           <DemoLoader onLoaded={reload} />
         </>} />
+      <div className="mb-5"><DataProvenance total={stats?.total_analyzed} demo={stats?.demo_records} /></div>
 
       {data && data.total_analyzed === 0 ? (
         <Card><EmptyState icon={BarChart3} title="No data to chart yet" message="Analyse postings or load the synthetic demo data to populate these charts." action={<DemoLoader onLoaded={reload} />} /></Card>
