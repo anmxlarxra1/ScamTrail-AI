@@ -25,3 +25,4 @@ Thumbs.db
 .demo-logs/
 frontend/dist-public/
 .checkpoint-stop
+deploy/hf-space/build/

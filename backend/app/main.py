@@ -102,5 +102,28 @@ app.include_router(routes_scamtrail.router)
 
 
 @app.get("/", include_in_schema=False)
-def root() -> dict:
+def root():
+    static = os.getenv("SERVE_STATIC_DIR")
+    if static and os.path.isfile(os.path.join(static, "index.html")):
+        from fastapi.responses import FileResponse
+        return FileResponse(os.path.join(static, "index.html"))
     return {"app": settings.app_name, "docs": "/docs", "health": "/api/health"}
+
+
+# Single-container hosting (e.g. Hugging Face Space): serve the built UI from this app when SERVE_STATIC_DIR is set.
+_STATIC = os.getenv("SERVE_STATIC_DIR")
+if _STATIC and os.path.isdir(_STATIC):
+    from fastapi.responses import FileResponse
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount("/assets", StaticFiles(directory=os.path.join(_STATIC, "assets")), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str):
+        if path.startswith("api/"):
+            return JSONResponse(status_code=404, content={"detail": "Not Found"})
+        f = os.path.join(_STATIC, path)
+        if path and os.path.isfile(f) and os.path.realpath(f).startswith(os.path.realpath(_STATIC)):
+            return FileResponse(f)
+        return FileResponse(os.path.join(_STATIC, "index.html"))
+
