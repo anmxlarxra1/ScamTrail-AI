@@ -28,8 +28,10 @@ function BackendStatus() {
         .then((d) => alive && (setH(d), setErr(false)))
         .catch(() => alive && setErr(true));
     check();
-    const t = setInterval(check, 30000);
-    return () => { alive = false; clearInterval(t); };
+    // No fixed-interval polling: on a scale-to-zero cloud host it would keep the server (and its cost) awake.
+    const onFocus = () => document.visibilityState === "visible" && check();
+    document.addEventListener("visibilitychange", onFocus);
+    return () => { alive = false; document.removeEventListener("visibilitychange", onFocus); };
   }, []);
   const ok = h && !err;
   const title = err ? "Backend unreachable" : h ? `API ${h.status} · model ${h.model_loaded ? "loaded" : "NOT loaded"}` : "Checking...";

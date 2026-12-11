@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# llama.cpp image keeps its shared libraries next to the binary
+export LD_LIBRARY_PATH=/app:${LD_LIBRARY_PATH:-}
 # Base model: official-quality 4-bit GGUF of Qwen/Qwen3.5-4B (the model our LoRA was trained on), downloaded at start.
 /srv/venv/bin/python -c "from huggingface_hub import hf_hub_download as d; d('unsloth/Qwen3.5-4B-GGUF','Qwen3.5-4B-Q4_K_M.gguf', local_dir='/srv/models')"
 /app/llama-server -m /srv/models/Qwen3.5-4B-Q4_K_M.gguf --lora /srv/models/scamtrail-lora.gguf \
