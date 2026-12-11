@@ -9,7 +9,11 @@ All numbers come from `intel/results/RESULTS.md` (frozen tests, scored once). Sy
 **Solution:** Paste a posting, chat, email, SMS or screenshot. ScamTrail returns a verdict (or "not enough information"), the scam-journey stage, red flags as exact quotes verified against the input, a plain explanation in the user's language and a safe next step (1930 / cybercrime.gov.in). Replay shows the warning appearing before the money request.
 **Adaption:** Adaptive Data turned 971 real EMSCAD postings into training examples (part localised to India/Hindi); Invent-a-Dataset generated targeted chats, hard negatives, ambiguous and Hinglish examples; AutoScientist fine-tuned Qwen3.5-4B (2 runs, LoRA). 123 credits for data; training free (event voucher).
 **Results (frozen tests):** 291 real postings: F1 0.83 at 2% false positives (classic ML component alone 0.81; original app 0.76 at 9%). Adaption training raised the LLM's real-posting F1 0.19 → 0.40 and cut Hinglish false alarms 10% → 0%. Synthetic chats: warning before the money request in 83% (original app 21%). Evidence quotes verified 98.5%.
-**Links:** repo (`SUBMISSION.md`, `intel/results/RESULTS.md`), demo video `docs/demo/scamtrail_demo.webm`.
+**Links:**
+- Live demo: https://boracic-jocelynn-netherward.ngrok-free.dev (free ngrok tunnel to the team's MacBook: available only while it is on; click "Visit Site" on ngrok's notice page)
+- Trained model (LoRA + card): https://huggingface.co/anmol-arora/ScamTrail-AI-LoRA
+- Demo video: `docs/demo/scamtrail_demo.mp4` (upload to YouTube and paste the link)
+- Evidence: `SUBMISSION.md`, `intel/results/RESULTS.md`, Model & evidence page (`/model`)
 
 ## 20 judge questions
 1. **Is the trained model doing the work, or the old classifier?** On real postings the classic ML component does most of it (0.81 F1 alone vs 0.83 hybrid; the LLM adds 3 frauds, 1 false alarm). The trained LLM is what handles chats, Hinglish/Hindi, early warning, evidence quotes and stage, where the classic model fails (Hinglish F1 0.25).
@@ -32,6 +36,11 @@ All numbers come from `intel/results/RESULTS.md` (frozen tests, scored once). Sy
 18. **Does it verify companies or domains?** No; the UI marks company names and domains as "not verified". Registry checks are future work (competitors like Apna do this on-platform).
 19. **How is this different from Norton Genie or Apna Safety?** Off-platform chats and posts, recruitment-specific stages, Hinglish/Hindi, quoted evidence, honest uncertainty and a published evaluation. Weaker: no identity verification, not hosted at scale.
 20. **What would you do next?** Real (consented, redacted) chat data from college placement cells; drop the verbatim-quote requirement for posting-level fraud signals; a WhatsApp forward bot; hosted inference.
+
+## Deployment facts (verified 11 Dec)
+- Hugging Face Docker/Gradio Spaces on free CPU now require a PRO subscription (HTTP 402 on create), so the prepared Space package (`deploy/hf-space/`) is ready but not deployed. Static Spaces are free but cannot run the model.
+- Adaption cannot host custom LoRAs; Vercel/Render free tiers lack memory for a 4B model.
+- Live demo = this Mac via ngrok: measured 6.8-15.8 s per analysis through the public URL; one analysis at a time, up to 4 queued, extra requests get HTTP 429; public mode stores nothing and blocks deletes. ngrok's notice page shows the host's public IP.
 
 ## Live demo (optional, your decision)
 `PUBLIC=1 ./start_demo.sh`, then `ngrok http 5173` in another terminal. Visitor text is never stored; deletes are blocked. The Mac must stay on and awake.

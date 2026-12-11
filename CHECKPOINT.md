@@ -3,6 +3,13 @@
 Deadline: **12 Dec 2026, 12:00 IST** (AI BuildFest 2026, Track 01 / PS 01). Branch `scamtrail` = all hackathon work; `main` = untouched teammate baseline (`d58c450`).
 Backup: private GitHub repo `anmxlarxra1/scamtrail` (both branches).
 
+## 000. DEPLOYMENT (11 Dec ~12:00 IST)
+- HF Docker Space blocked: free cpu-basic needs PRO (402). Package ready in deploy/hf-space (prepare.sh). Not deployed.
+- Published model: https://huggingface.co/anmol-arora/ScamTrail-AI-LoRA (adapter sha256 0a55f320... = local).
+- Live demo via ngrok: https://boracic-jocelynn-netherward.ngrok-free.dev  -> run `PUBLIC=1 ./start_demo.sh` then `scripts/public_tunnel.sh` (Mac must stay on).
+- Backend queue: SCAMTRAIL_MAX_CONCURRENT=1, MAX_QUEUE=4 -> HTTP 429 when full. Verified live.
+- Video MP4: docs/demo/scamtrail_demo.mp4.
+
 ## 00. FINAL UPGRADE (11 Dec, ~10:25-11:30 IST)
 - Backups: branch `backup/stable-2026-12-11` + tag `v1.0-stable` (0e1b7ab). Work on `feature/scamtrail-final-upgrade`, promoted to `scamtrail`, tag `v1.1-final`.
 - Fair comparison (post-hoc): classic ML alone F1 0.81 on the same 291 real postings; hybrid 0.83 (+3 frauds by the LLM, +1 false alarm). Claims corrected in README/SUBMISSION/UI.

@@ -6,7 +6,9 @@
 
 | Look at | Where |
 |---|---|
-| 1:46 demo video (live model, captions) | [docs/demo/scamtrail_demo.webm](docs/demo/scamtrail_demo.webm) · script [docs/demo/DEMO_SCRIPT.md](docs/demo/DEMO_SCRIPT.md) |
+| Live demo (while the team's Mac is online) | https://boracic-jocelynn-netherward.ngrok-free.dev |
+| Trained model (Adaption AutoScientist LoRA) | https://huggingface.co/anmol-arora/ScamTrail-AI-LoRA |
+| 1:46 demo video (live model, captions) | [docs/demo/scamtrail_demo.mp4](docs/demo/scamtrail_demo.mp4) · script [docs/demo/DEMO_SCRIPT.md](docs/demo/DEMO_SCRIPT.md) |
 | Submission write-up (problem, Adaption use, results, limits) | [SUBMISSION.md](SUBMISSION.md) · Q&A [docs/SUBMISSION_KIT.md](docs/SUBMISSION_KIT.md) |
 | Measured results (frozen tests, generated) | [intel/results/RESULTS.md](intel/results/RESULTS.md) |
 | Code: model service / UI / training + eval | `backend/app/services/scamtrail.py` · `frontend/src/pages/ScamTrail.jsx` · `intel/` |
