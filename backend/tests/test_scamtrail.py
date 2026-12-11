@@ -98,3 +98,15 @@ def test_candidate_question_does_not_trigger_fee_rule(api, monkeypatch):
     d = api.post("/api/scamtrail/analyze", json={"artifact_type": "chat", "text": chat}).json()
     assert d["verdict"] == "likely_legit" and not d["rule_floor"]["applied"]
     assert d["next_step_warning"] == ""  # no scam-stage warning for a legitimate verdict
+
+
+def test_queue_full_returns_429(api, monkeypatch):
+    monkeypatch.setattr(scamtrail, "MAX_QUEUE", 0)
+    monkeypatch.setattr(scamtrail, "_call_model", lambda p: json.dumps(GOOD))
+    r = api.post("/api/scamtrail/analyze", json={"artifact_type": "chat", "text": CHAT})
+    assert r.status_code == 429
+
+
+def test_status_reports_queue(api, monkeypatch):
+    d = api.get("/api/scamtrail/status").json()
+    assert {"expected_seconds", "queue_waiting", "running"} <= d.keys()

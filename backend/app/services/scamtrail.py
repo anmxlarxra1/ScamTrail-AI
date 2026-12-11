@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 import os
 import re
+import threading
 import time
 
 import httpx
@@ -44,6 +45,41 @@ class ModelUnavailable(RuntimeError):
     pass
 
 
+class ModelBusy(RuntimeError):
+    pass
+
+
+# Protect small hosts (e.g. a free 2-vCPU Space): one generation at a time, a short bounded queue.
+MAX_CONCURRENT = int(os.getenv("SCAMTRAIL_MAX_CONCURRENT", "1"))
+MAX_QUEUE = int(os.getenv("SCAMTRAIL_MAX_QUEUE", "4"))
+EXPECTED_SECONDS = int(os.getenv("SCAMTRAIL_EXPECTED_SECONDS", "12"))
+_slots = threading.BoundedSemaphore(MAX_CONCURRENT)
+_state_lock = threading.Lock()
+_state = {"waiting": 0, "running": 0}
+
+
+class _Slot:
+    def __enter__(self):
+        with _state_lock:
+            if _state["waiting"] >= MAX_QUEUE:
+                raise ModelBusy(f"ScamTrail is busy ({_state['waiting']} analyses waiting). Please try again in a minute.")
+            _state["waiting"] += 1
+        got = _slots.acquire(timeout=TIMEOUT_S)
+        with _state_lock:
+            _state["waiting"] -= 1
+            if got:
+                _state["running"] += 1
+        if not got:
+            raise ModelBusy("ScamTrail is busy. Please try again in a minute.")
+        return self
+
+    def __exit__(self, *exc):
+        with _state_lock:
+            _state["running"] -= 1
+        _slots.release()
+        return False
+
+
 def _call_model(prompt: str) -> str:
     body = {"model": MODEL_NAME, "messages": [{"role": "user", "content": prompt}], "temperature": 0.0,
             "max_tokens": MAX_TOKENS, "chat_template_kwargs": {"enable_thinking": False}}
@@ -64,7 +100,11 @@ def model_status() -> dict:
             ok = r.status_code == 200
     except httpx.HTTPError:
         ok = False
-    return {"available": ok, "url": MODEL_URL, "label": MODEL_LABEL, "public_demo": os.getenv("PUBLIC_DEMO") == "1"}
+    with _state_lock:
+        q = dict(_state)
+    return {"available": ok, "url": MODEL_URL, "label": MODEL_LABEL, "public_demo": os.getenv("PUBLIC_DEMO") == "1",
+            "expected_seconds": EXPECTED_SECONDS, "queue_waiting": q["waiting"], "running": q["running"],
+            "host_note": os.getenv("SCAMTRAIL_HOST_NOTE", "")}
 
 
 CLASSIC_THRESHOLD = 0.5
@@ -99,11 +139,12 @@ def analyze(artifact_type: str, text: str) -> dict:
     prompt = user_message(artifact_type, text)
     t0 = time.time()
     obj, raw, attempts = None, "", 0
-    for attempts in (1, 2):  # one retry on invalid JSON
-        raw = _call_model(prompt)
-        obj = extract_json(raw)
-        if obj is not None and validate(obj).ok:
-            break
+    with _Slot():
+        for attempts in (1, 2):  # one retry on invalid JSON
+            raw = _call_model(prompt)
+            obj = extract_json(raw)
+            if obj is not None and validate(obj).ok:
+                break
     latency = round(time.time() - t0, 2)
     if obj is None:
         return {"status": "model_output_invalid", "latency_s": latency, "attempts": attempts}
@@ -148,4 +189,4 @@ def analyze(artifact_type: str, text: str) -> dict:
     }
 
 
-__all__ = ["analyze", "model_status", "ModelUnavailable", "NEXT_STEP", "is_grounded"]
+__all__ = ["analyze", "model_status", "ModelUnavailable", "ModelBusy", "NEXT_STEP", "is_grounded"]

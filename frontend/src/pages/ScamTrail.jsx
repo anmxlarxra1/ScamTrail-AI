@@ -74,7 +74,14 @@ export default function ScamTrail() {
   const lines = useMemo(() => parseChat(text), [text]);
   const moneyLine = useMemo(() => lines.findIndex((l) => /(fee|charge|deposit|pay|bhej|UPI|Aadhaar|PAN|OTP|₹|Rs\.?\s?\d|rupe|शुल्क|रुपये)/i.test(l.body)) + 1, [lines]);
 
-  useEffect(() => { api.scamtrailStatus().then(setStatus).catch(() => setStatus({ available: false })); }, []);
+  useEffect(() => {
+    let alive = true, timer;
+    const poll = () => api.scamtrailStatus().then((st) => { if (alive) { setStatus(st); if (!st.available) timer = setTimeout(poll, 15000); } })
+      .catch(() => { if (alive) { setStatus({ available: false }); timer = setTimeout(poll, 15000); } });
+    poll();
+    return () => { alive = false; clearTimeout(timer); };
+  }, []);
+  const expected = status?.expected_seconds || 12;
 
   function reset(nextText, nextType) {
     if (nextText != null) setText(nextText);
@@ -86,14 +93,15 @@ export default function ScamTrail() {
     try { setBaseline(await api.analyze({ scan_type: "quick", job_text: text, save: false })); } catch { setBaseline(null); }
   }
 
-  const offlineMsg = "The ScamTrail model server is offline. Start everything with ./start_demo.sh, or use the classic analyzer.";
+  const offlineMsg = "The ScamTrail model is starting or offline. On the free cloud host a cold start takes a few minutes; this page re-checks automatically. The classic analyzer works meanwhile.";
+  const explain = (e, fallback) => (e.status === 503 ? offlineMsg : e.status === 429 ? e.message : e.message || fallback);
 
   async function analyse() {
     setBusy(true); setError(""); setFlags({}); setResult(null); setProgress("Reading the whole text…");
     try {
       const [r] = await Promise.all([api.scamtrail({ artifact_type: type, text }), runBaseline()]);
       setResult(r); setEditing(false);
-    } catch (e) { setError(e.status === 503 ? offlineMsg : e.message || "Analysis failed"); }
+    } catch (e) { setError(explain(e, "Analysis failed")); }
     setBusy(false); setProgress("");
   }
 
@@ -107,7 +115,7 @@ export default function ScamTrail() {
         setFlags((f) => ({ ...f, [k]: r.verdict }));
         setResult(r);
       }
-    } catch (e) { setError(e.status === 503 ? offlineMsg : e.message || "Replay failed"); setEditing(true); }
+    } catch (e) { setError(explain(e, "Replay failed")); setEditing(true); }
     setBusy(false); setProgress("");
   }
 
@@ -141,7 +149,7 @@ export default function ScamTrail() {
           <p className="muted mt-1 max-w-2xl text-sm">Our own model, trained with Adaption, reads English, Hinglish and Hindi, quotes the exact lines that give a scam away, and shows how far the conversation has gone.</p>
         </div>
         <span className={`inline-flex items-center gap-1.5 rounded-sm px-2 py-1 font-mono text-[11px] ${status?.available ? "bg-safe/10 text-safe" : "bg-trail/15 text-trail-deep"}`}>
-          <Radar className="h-3.5 w-3.5" /> {status == null ? "checking model…" : status.available ? status.label : "model offline"}
+          <Radar className="h-3.5 w-3.5" /> {status == null ? "checking model…" : status.available ? status.label : "model starting or offline · retrying"}
         </span>
       </header>
 
@@ -186,7 +194,8 @@ export default function ScamTrail() {
             {lines.length > 1 && lines.some((l) => l.who) && (
               <button className="btn-ghost" disabled={busy} onClick={replay}><PlayCircle className="h-4 w-4" /> Replay message by message</button>
             )}
-            {progress && <span className="font-mono text-xs text-ink/75 dark:text-white/60" aria-live="polite">{progress} <span className="tabular-nums">{elapsed}s</span> · runs on a local 4B model, usually 7–15 s per message</span>}
+            {lines.length > 1 && expected > 30 && !busy && <span className="text-xs text-ink/75 dark:text-white/70">Replay runs one analysis per message (about {Math.round((lines.length * expected) / 60)} min here).</span>}
+            {progress && <span className="font-mono text-xs text-ink/75 dark:text-white/60" aria-live="polite">{progress} <span className="tabular-nums">{elapsed}s</span> · usually about {expected} s per message{status?.host_note ? ` · ${status.host_note}` : ""}{status?.queue_waiting ? ` · ${status.queue_waiting} waiting` : ""}</span>}
           </div>
           {(ocr || error) && (
             <div className="px-4 pb-3">

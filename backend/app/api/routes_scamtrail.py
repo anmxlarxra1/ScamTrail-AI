@@ -33,8 +33,11 @@ def analyze(req: ScamTrailRequest) -> dict:
         text = "\n".join(lines[: req.upto_turn])
     try:
         return scamtrail.analyze(req.artifact_type, text)
+    except scamtrail.ModelBusy as exc:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, str(exc)) from exc
     except scamtrail.ModelUnavailable as exc:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
+                            "The ScamTrail model is starting or unavailable (a cold start can take a few minutes). Please retry shortly.") from exc
 
 
 RESULTS_DIR = SUMMARY.parent
