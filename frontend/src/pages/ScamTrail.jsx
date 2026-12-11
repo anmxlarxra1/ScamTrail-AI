@@ -235,7 +235,8 @@ export default function ScamTrail() {
                 <p>{result.explanation}</p>
                 {result.next_step_warning && <p className="text-ink/75 dark:text-white/70"><span className="font-semibold">What usually comes next: </span>{result.next_step_warning}</p>}
                 <p className="rounded-sm border-l-4 border-safe bg-safe/[0.08] px-3 py-2"><span className="font-semibold">Safe next step: </span>{result.next_safe_action}</p>
-                {result.rule_floor?.applied && <p className="text-xs text-trail-deep">A safety rule raised this to at least &ldquo;Suspicious&rdquo;: {result.rule_floor.rules.map((r) => r.name).join(", ")}.</p>}
+                {result.rule_floor?.rules?.length > 0 && result.model_verdict !== result.verdict && <p className="text-xs text-trail-deep">A safety rule raised this to at least &ldquo;Suspicious&rdquo;: {result.rule_floor.rules.map((r) => r.name).join(", ")}.</p>}
+                {result.classic_model?.raised_verdict && <p className="text-xs text-trail-deep">The classic posting classifier (trained on real postings) gives {Math.round(result.classic_model.probability * 100)}% fraud probability, so this is shown as at least &ldquo;Suspicious&rdquo; (hybrid chosen on development data).</p>}
               </div>
               <dl className="grid gap-3 p-5 text-xs sm:grid-cols-3">
                 <div><dt className="font-semibold text-alarm">Verified in your text</dt><dd className="muted mt-0.5">Quotes are checked to appear word for word.</dd></div>

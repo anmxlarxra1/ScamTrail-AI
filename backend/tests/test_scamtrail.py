@@ -80,3 +80,11 @@ def test_results_endpoint(api):
     assert r.status_code in (200, 404)
     if r.status_code == 200:
         assert "A" in r.json()
+
+
+def test_classic_model_raises_legit(api, monkeypatch):
+    legit = dict(GOOD, verdict="likely_legit", risk_score=10, tactics=[], scam_family="none", stage="advert")
+    monkeypatch.setattr(scamtrail, "_call_model", lambda p: json.dumps(legit))
+    monkeypatch.setattr(scamtrail, "_classic_probability", lambda t: 0.9)
+    d = api.post("/api/scamtrail/analyze", json={"artifact_type": "job_post", "text": "Administrative assistant, apply via the link below for fast hiring"}).json()
+    assert d["verdict"] == "suspicious" and d["classic_model"]["raised_verdict"] and d["model_verdict"] == "likely_legit"

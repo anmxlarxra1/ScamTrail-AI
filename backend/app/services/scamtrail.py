@@ -66,6 +66,19 @@ def model_status() -> dict:
     return {"available": ok, "url": MODEL_URL, "label": MODEL_LABEL, "public_demo": os.getenv("PUBLIC_DEMO") == "1"}
 
 
+CLASSIC_THRESHOLD = 0.5
+
+
+def _classic_probability(text: str) -> float | None:
+    """Probability from the original ScamShield TF-IDF+LR model (None if unavailable)."""
+    try:
+        from app.ml.predict import get_model
+        m = get_model()
+        return m.predict(text)["probability"] if m.available else None
+    except Exception:  # noqa: BLE001 - the hybrid must never break the main analysis
+        return None
+
+
 def _rule_floor(text: str) -> list[dict]:
     matches = get_engine().evaluate(PostingInput(full_text=text))
     return [{"rule_id": m.rule_id, "name": m.rule_name, "category": m.category, "matched_text": m.matched_text}
@@ -96,6 +109,12 @@ def analyze(artifact_type: str, text: str) -> dict:
     floor_applied = False
     if floor and verdict in ("likely_legit", "insufficient_info"):
         verdict, floor_applied = "suspicious", True
+    # Hybrid D1 (chosen on dev data): the classic TF-IDF+LR model also flags real-posting fraud the LLM misses.
+    p_ml = _classic_probability(text)
+    classic_applied = False
+    if p_ml is not None and p_ml >= CLASSIC_THRESHOLD and verdict in ("likely_legit", "insufficient_info"):
+        verdict, classic_applied = "suspicious", True
+    floor_applied = floor_applied or classic_applied
     risk = clean.get("risk_score") if isinstance(clean.get("risk_score"), int) else None
     if floor_applied:
         risk = max(risk or 0, 50)
@@ -114,6 +133,7 @@ def analyze(artifact_type: str, text: str) -> dict:
         "explanation": clean.get("explanation", ""),
         "next_safe_action": clean.get("next_safe_action", ""),
         "rule_floor": {"applied": floor_applied, "rules": floor},
+        "classic_model": {"probability": None if p_ml is None else round(p_ml, 3), "raised_verdict": classic_applied},
         "schema_errors": validate(clean, text).errors,
         "latency_s": latency,
         "attempts": attempts,

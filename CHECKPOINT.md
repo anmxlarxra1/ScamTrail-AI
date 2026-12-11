@@ -3,6 +3,13 @@
 Deadline: **12 Dec 2026, 12:00 IST** (AI BuildFest 2026, Track 01 / PS 01). Branch `scamtrail` = all hackathon work; `main` = untouched teammate baseline (`d58c450`).
 Backup: private GitHub repo `anmxlarxra1/scamtrail` (both branches).
 
+## 0. Update 11 Dec morning
+- Final C test eval resumed (skips finished items). When done: `backend/.venv/bin/python intel/eval/hybrid_test.py` then `intel/.venv/bin/python -I intel/eval/summarise.py`.
+- FINDING: dev EMSCAD recall 0.62 was inflated by one 20-posting template group; per-group dev recall C 0.35 vs B 0.13.
+- Hybrid D1 = C OR classic ML p>=0.5 chosen on DEV ONLY (commit 0e083c7, before final test numbers): per-group recall 0.74, FPR 1.8%, authored F1 0.94. Product implements it (backend scamtrail.py `_classic_probability`).
+- Leakage audit: 0 exact copies; 6 real test postings have J>=0.5 training neighbours -> 'T1_llm_clean' sensitivity row.
+- Dashboard/Analytics now state that all 37 stored records are synthetic demo data.
+
 ## 1. Status
 | Item | State |
 |---|---|
